@@ -1,10 +1,5 @@
-# Swiggy Hostel Pool — Food for Thought 2.0 Prototype (v2)
+# Swiggy Hostel Pool — Food for Thought 2.0 Demo (v4 Simple Edition)
 
-Judge-ready full-stack Node.js + Express web application for **Swiggy Food for Thought 2.0**, demonstrating **Swiggy Hostel Pool** (timed campus drop batching + 1-tap pro-rata UPI split) integrated with **Swiggy Food MCP** (`https://mcp.swiggy.com/food`).
+An ultra-simple, 4-step interactive Swiggy mobile prototype showing how **Swiggy Hostel Pool** solves high solo delivery fees for college students while cutting Swiggy's last-mile cost.
 
-> **Competition Rule:** Keep this repository **Private** and do not publish publicly without prior approval from Swiggy.
-
-## Deploy on Render
-1. Push to private GitHub repo `swiggy-hostel-pool`.
-2. Render Dashboard -> **+ New -> Web Service** -> select `swiggy-hostel-pool`.
-3. Language: `Node`, Region: `Singapore`, Build: `npm install`, Start: `npm start`, Plan: `Free`.
+> Keep this repository **Private** per Swiggy Food for Thought 2.0 rules.

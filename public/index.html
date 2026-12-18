@@ -3,1661 +3,507 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swiggy Hostel Pool • Food for Thought 2.0 Prototype</title>
+  <title>Swiggy Hostel Pool — Simple Interactive Demo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          colors: {
-            swiggy: {
-              50: '#FFF4ED',
-              100: '#FFE4D1',
-              500: '#FC8019',
-              600: '#E56B08',
-              700: '#C25604'
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: { swiggy: '#FC8019', swiggyDark: '#E56B08' }
         }
       }
     }
   </script>
   <style>
-    body { background: #0B0F19; color: #F8FAFC; }
-    .glass { background: rgba(17, 24, 39, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
-    .phone-frame { background: #F8FAFC; color: #0F172A; }
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 999px; }
-    .pulse-dot { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
+    body { background: #F5F6FA; color: #0F172A; }
+    .phone {
+      width: 100%;
+      max-width: 375px;
+      background: #FFFFFF;
+      border-radius: 38px;
+      border: 9px solid #111827;
+      box-shadow: 0 24px 55px -15px rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+    .phone-screen { height: 600px; overflow-y: auto; background: #F8F9FB; }
+    .phone-screen::-webkit-scrollbar { width: 4px; }
+    .phone-screen::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    .veg { width: 12px; height: 12px; border: 1.5px solid #16A34A; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .veg::after { content: ''; width: 5px; height: 5px; border-radius: 99px; background: #16A34A; }
+    .nonveg { width: 12px; height: 12px; border: 1.5px solid #DC2626; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .nonveg::after { content: ''; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-bottom: 5.5px solid #DC2626; }
+    .fade-in { animation: fadeIn 0.28s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
-<body class="min-h-screen font-sans antialiased">
+<body class="min-h-screen font-sans antialiased flex flex-col">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+  <!-- ULTRA-CLEAN HEADER -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-swiggy-500 to-orange-600 flex items-center justify-center font-black text-white text-lg shadow-lg shadow-orange-500/20">S</div>
+        <div class="w-9 h-9 rounded-xl bg-swiggy text-white font-black text-lg flex items-center justify-center shadow-sm">S</div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-extrabold text-white text-sm sm:text-base tracking-tight">Swiggy Hostel Pool</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-swiggy-500/15 text-swiggy-500 border border-swiggy-500/30">Food for Thought 2.0</span>
-          </div>
-          <p class="text-[11px] text-slate-400">Campus Batch & Split Feature Concept • <span class="text-slate-200 font-mono">mcp.swiggy.com/food</span></p>
+          <div class="font-extrabold text-slate-900 text-base leading-tight">Swiggy Hostel Pool</div>
+          <div class="text-xs text-slate-500">Swiggy Food for Thought 2.0 • Prototype Demo</div>
         </div>
       </div>
 
-      <!-- View Switcher -->
-      <nav class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button onclick="switchMainTab('student')" id="tab-btn-student" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-swiggy-500 text-white transition">1. Student App + MCP</button>
-        <button onclick="switchMainTab('ecosystem')" id="tab-btn-ecosystem" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">2. Rider & KDS Win</button>
-        <button onclick="switchMainTab('pnl')" id="tab-btn-pnl" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">3. Swiggy P&L Model</button>
-      </nav>
-
-      <!-- Live MCP Auth Status -->
-      <div class="flex items-center gap-2">
-        <div id="mcp-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25">
-          <span class="w-2 h-2 rounded-full bg-sky-400 pulse-dot"></span>
-          <span>MCP Sandbox Ready</span>
-        </div>
-        <button id="connect-btn" onclick="openOAuthModal()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-swiggy-500 hover:bg-swiggy-600 text-white shadow-md shadow-orange-500/25 transition">
-          Connect Live Swiggy MCP
-        </button>
-        <button id="disconnect-btn" onclick="disconnectSwiggy()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-          Disconnect
-        </button>
+      <!-- Simple Step Indicator -->
+      <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold">
+        <button onclick="setStep(1)" id="nav-1" class="px-3 py-1.5 rounded-full bg-orange-100 text-swiggy">1. The Problem</button>
+        <span class="text-slate-300">→</span>
+        <button onclick="setStep(2)" id="nav-2" class="px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100">2. Join Pool</button>
+        <span class="text-slate-300">→</span>
+        <button onclick="setStep(3)" id="nav-3" class="px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100">3. Auto UPI Split</button>
+        <span class="text-slate-300">→</span>
+        <button onclick="setStep(4)" id="nav-4" class="px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100">4. 1 Rider Drop</button>
       </div>
     </div>
   </header>
 
-  <!-- JUDGE QUICK-START BANNER (INSTANT CONTEXT IN 3 SECONDS) -->
-  <div id="judge-banner" class="border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-orange-950/40">
-    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs">
-        <span class="px-2 py-0.5 rounded-md bg-white/10 text-white font-extrabold uppercase text-[10px] tracking-wider">Judge Quick-Start</span>
-        <span class="text-slate-300"><strong class="text-white">Problem:</strong> ₹49+ solo fees & 3 riders waiting at hostel gates</span>
-        <span class="hidden md:inline text-slate-600">→</span>
-        <span class="text-slate-300"><strong class="text-orange-400">Solution:</strong> 15-min Hostel Drop Pools + MCP Cart Sync + 1-Tap UPI Split</span>
-        <span class="hidden lg:inline text-slate-600">→</span>
-        <span class="hidden lg:inline text-emerald-300 font-semibold"><strong>Impact:</strong> 3.2x AOV • -62% last-mile cost</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-guided-tour" onclick="runGuidedJudgeTour()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
-          <span>▶</span>
-          <span>Run Auto Judge Walkthrough (15s)</span>
-        </button>
-        <button onclick="shareLivePoolRoom()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs border border-white/15 transition">
-          🔗 Share Pool Link
-        </button>
+  <!-- CENTERED 2-COLUMN DEMO -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+    <!-- ============================================================== -->
+    <!-- LEFT: REALISTIC SWIGGY MOBILE SCREEN (5 cols)                  -->
+    <!-- ============================================================== -->
+    <div class="lg:col-span-5 flex justify-center">
+      <div class="phone">
+        <!-- Status Bar -->
+        <div class="bg-white px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-900">
+          <span>11:15 PM</span>
+          <div class="w-20 h-4 bg-slate-900 rounded-full"></div>
+          <span>5G 94%</span>
+        </div>
+
+        <div class="phone-screen" id="phone-screen">
+
+          <!-- ======================================================== -->
+          <!-- SCREEN 1: THE PROBLEM (EXPENSIVE SOLO CHECKOUT)          -->
+          <!-- ======================================================== -->
+          <div id="screen-1" class="fade-in p-4 space-y-3.5">
+            <!-- Swiggy Checkout Header -->
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div>
+                <div class="text-sm font-black text-slate-900">Behrouz Biryani</div>
+                <div class="text-[11px] text-slate-500">Delivering to: Hostel Block B Gate</div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">Solo Order</span>
+            </div>
+
+            <!-- Single Student Item -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="nonveg"></span>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-900">Chicken Dum Biryani Mini</div>
+                  <div class="text-[11px] text-slate-500">1x • Your late-night dinner</div>
+                </div>
+              </div>
+              <div class="text-xs font-black text-slate-900">₹180</div>
+            </div>
+
+            <!-- Painful Solo Bill Breakdown -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 text-xs">
+              <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Solo Bill Breakdown</div>
+              <div class="flex justify-between text-slate-600">
+                <span>Item Total</span>
+                <span class="font-semibold text-slate-900">₹180</span>
+              </div>
+              <div class="flex justify-between text-red-600 font-semibold">
+                <span>Delivery Fee (Below ₹199)</span>
+                <span>+ ₹39</span>
+              </div>
+              <div class="flex justify-between text-red-600 font-semibold">
+                <span>Platform & Packaging Fee</span>
+                <span>+ ₹10</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>GST & Restaurant Charges</span>
+                <span>+ ₹9</span>
+              </div>
+              <div class="pt-2 border-t border-slate-200 flex justify-between text-sm font-black text-slate-900">
+                <span>To Pay Solo</span>
+                <span class="text-red-600">₹238</span>
+              </div>
+              <div class="rounded-xl bg-red-50 text-red-700 px-3 py-2 text-[11px] font-semibold">
+                😣 ₹58 extra in fees on a ₹180 meal — most students close the app here.
+              </div>
+            </div>
+
+            <!-- THE MAGIC SWIGGY HOSTEL POOL PROMPT -->
+            <div class="rounded-2xl bg-gradient-to-br from-swiggy to-orange-600 text-white p-4 shadow-lg shadow-orange-500/25 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">✨ New: Swiggy Hostel Pool</span>
+                <span class="text-[11px] font-extrabold bg-black/20 px-2 py-0.5 rounded-lg">Closes in 11:40</span>
+              </div>
+              <div class="text-sm font-black leading-snug">
+                2 friends in Hostel Block B are ordering from Behrouz right now!
+              </div>
+              <p class="text-[11px] text-orange-50">
+                Combine your order to get <strong>₹0 delivery + ₹120 OFF</strong> and pay only <strong>₹168</strong>.
+              </p>
+              <button onclick="setStep(2)" class="w-full py-2.5 rounded-xl bg-white text-orange-600 font-black text-xs shadow-sm hover:bg-orange-50 transition">
+                Join Hostel Pool & Save ₹70 →
+              </button>
+            </div>
+          </div>
+
+          <!-- ======================================================== -->
+          <!-- SCREEN 2: JOIN HOSTEL POOL (INSTANT GROUP SAVINGS)       -->
+          <!-- ======================================================== -->
+          <div id="screen-2" class="hidden fade-in p-4 space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div>
+                <div class="text-sm font-black text-slate-900">Hostel Block B Pool</div>
+                <div class="text-[11px] text-slate-500">Behrouz Biryani • 3 Students Combined</div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">₹0 Delivery ✓</span>
+            </div>
+
+            <!-- Unlocked Savings Bar -->
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold text-emerald-800">
+                <span>🎉 ₹120 OFF (CAMPUS120) Unlocked!</span>
+                <span>₹540 / ₹499</span>
+              </div>
+              <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden">
+                <div class="w-full h-full bg-emerald-500 rounded-full"></div>
+              </div>
+              <div class="text-[10px] font-semibold text-emerald-700">Swiggy MCP automatically synced the group basket & applied the highest coupon.</div>
+            </div>
+
+            <!-- Who Is In This Pool -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
+              <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">3 Neighbors • 1 Shared Cart</div>
+
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="nonveg"></span>
+                  <div>
+                    <div class="text-[10px] font-black text-orange-600">YOU (ROOM 304)</div>
+                    <div class="text-xs font-bold text-slate-900">Chicken Dum Biryani Mini</div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold text-slate-900">₹180</span>
+              </div>
+
+              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <span class="veg"></span>
+                  <div>
+                    <div class="text-[10px] font-black text-blue-600">AARAV (ROOM 305)</div>
+                    <div class="text-xs font-bold text-slate-900">Paneer Subz Biryani Mini</div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold text-slate-900">₹190</span>
+              </div>
+
+              <div class="flex items-center justify-between py-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="veg"></span>
+                  <div>
+                    <div class="text-[10px] font-black text-emerald-600">RIYA (ROOM 212)</div>
+                    <div class="text-xs font-bold text-slate-900">Subz-E-Biryani Mini</div>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold text-slate-900">₹170</span>
+              </div>
+            </div>
+
+            <!-- Before vs After Highlight -->
+            <div class="rounded-2xl bg-slate-900 text-white p-3.5 flex items-center justify-between">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Your Price Dropped</div>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span class="text-sm text-slate-400 line-through font-bold">₹238</span>
+                  <span class="text-xl font-black text-emerald-400">₹168</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-black">You Save ₹70!</span>
+              </div>
+            </div>
+
+            <button onclick="setStep(3)" class="w-full py-3 rounded-xl bg-swiggy hover:bg-swiggyDark text-white font-black text-xs shadow-md transition">
+              Continue to Auto-UPI Split →
+            </button>
+          </div>
+
+          <!-- ======================================================== -->
+          <!-- SCREEN 3: 1-TAP AUTO-UPI SPLIT (ZERO AWKWARD MATH)       -->
+          <!-- ======================================================== -->
+          <div id="screen-3" class="hidden fade-in p-4 space-y-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div>
+                <div class="text-sm font-black text-slate-900">1-Tap Auto-UPI Split</div>
+                <div class="text-[11px] text-slate-500">Everyone pays their own share directly</div>
+              </div>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">No Chasing Friends</span>
+            </div>
+
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3 text-[11px] text-indigo-900 font-medium">
+              Swiggy automatically splits the <strong>₹120 coupon</strong>, GST, and ₹0 delivery fairly based on what each student ordered.
+            </div>
+
+            <!-- Individual UPI Payment Rows -->
+            <div class="space-y-2.5">
+              <!-- Aarav Already Paid -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-black">BAG #1</span>
+                    <span class="text-xs font-extrabold text-slate-900">Aarav (Room 305)</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">₹190 meal − ₹42 coupon share + GST</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-black text-slate-900">₹177</div>
+                  <div class="text-[10px] font-bold text-emerald-600">Paid via UPI ✓</div>
+                </div>
+              </div>
+
+              <!-- Riya Already Paid -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-black">BAG #2</span>
+                    <span class="text-xs font-extrabold text-slate-900">Riya (Room 212)</span>
+                  </div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">₹170 meal − ₹38 coupon share + GST</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xs font-black text-slate-900">₹158</div>
+                  <div class="text-[10px] font-bold text-emerald-600">Paid via UPI ✓</div>
+                </div>
+              </div>
+
+              <!-- You -->
+              <div class="bg-orange-50/70 rounded-2xl border-2 border-swiggy p-3 flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-orange-200 text-orange-800 text-[9px] font-black">BAG #3</span>
+                    <span class="text-xs font-black text-slate-900">You (Room 304)</span>
+                  </div>
+                  <div class="text-[10px] text-slate-600 mt-0.5">₹180 meal − ₹40 coupon share + GST</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sm font-black text-swiggy">₹168</div>
+                  <div class="text-[10px] font-bold text-emerald-600">Saved ₹70 vs solo</div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="setStep(4)" class="w-full py-3.5 rounded-xl bg-[#1BA672] hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-500/25 transition">
+              Pay Your Share (₹168 via UPI) & Confirm →
+            </button>
+          </div>
+
+          <!-- ======================================================== -->
+          <!-- SCREEN 4: 1 RIDER, 3 COLOR-CODED BAGS, 1 GATE DROP       -->
+          <!-- ======================================================== -->
+          <div id="screen-4" class="hidden fade-in">
+            <div class="bg-[#1BA672] text-white p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">✓ Pool Confirmed</span>
+                <span class="text-xs font-black bg-black/20 px-2.5 py-0.5 rounded-lg">Gate OTP: 4829</span>
+              </div>
+              <div class="text-base font-black leading-snug">1 Rider Delivering All 3 Bags to Hostel Block B Gate</div>
+              <div class="text-[11px] text-emerald-100">Single 3-minute handoff • Arriving in 25 mins</div>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+              <!-- Color-Coded Bags -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2">
+                <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Pre-Labeled Hostel Bags (Zero Mix-Ups)</div>
+                <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-extrabold">
+                  <div class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800">
+                    <div>BAG #1</div>
+                    <div class="font-normal text-blue-600 mt-0.5">Aarav • 305</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    <div>BAG #2</div>
+                    <div class="font-normal text-emerald-600 mt-0.5">Riya • 212</div>
+                  </div>
+                  <div class="p-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-800">
+                    <div>BAG #3</div>
+                    <div class="font-normal text-orange-600 mt-0.5">You • 304</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Swiggy Ecosystem Win Box -->
+              <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5">
+                <div class="text-[10px] font-black uppercase tracking-wider text-orange-400">Why Swiggy Wins On This Exact Order</div>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl bg-white/10 p-2.5">
+                    <div class="text-[10px] text-slate-400">Before (3 Solo Orders)</div>
+                    <div class="font-black text-red-300 mt-0.5">3 Riders</div>
+                    <div class="text-[10px] text-slate-300">₹144 delivery cost</div>
+                  </div>
+                  <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-2.5">
+                    <div class="text-[10px] text-emerald-200">With Hostel Pool</div>
+                    <div class="font-black text-white mt-0.5">1 Rider (-62% cost)</div>
+                    <div class="text-[10px] text-emerald-300">₹55 delivery cost</div>
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="setStep(1)" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs transition">
+                ↺ Replay Demo From Start
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Home Indicator -->
+        <div class="bg-white py-2 flex justify-center">
+          <div class="w-24 h-1 bg-slate-300 rounded-full"></div>
+        </div>
       </div>
     </div>
-    <!-- Live Tour Progress Ticker -->
-    <div id="tour-ticker" class="hidden bg-emerald-500/15 border-t border-emerald-500/30 px-4 py-1.5 text-center text-xs font-bold text-emerald-200"></div>
-  </div>
 
-  <!-- MAIN CONTAINER -->
-  <main class="max-w-[1440px] mx-auto px-4 py-5">
+    <!-- ============================================================== -->
+    <!-- RIGHT: SIMPLE PLAIN-ENGLISH STORY CARD (7 cols)                -->
+    <!-- ============================================================== -->
+    <div class="lg:col-span-7 space-y-5">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <span id="story-badge" class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-red-50 text-red-600">Step 1 of 4 • The Student Problem</span>
+          <span class="text-xs font-semibold text-slate-400">Click inside phone or press Next</span>
+        </div>
 
-    <!-- ================================================================ -->
-    <!-- TAB 1: STUDENT APP + LIVE SWIGGY MCP INSPECTOR                   -->
-    <!-- ================================================================ -->
-    <section id="view-student" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <h1 id="story-title" class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+          Solo ordering on Swiggy feels too expensive for college students.
+        </h1>
 
-      <!-- LEFT: STUDENT MOBILE APP PROTOTYPE (7 cols) -->
-      <div class="lg:col-span-7 phone-frame rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+        <p id="story-desc" class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          At 11 PM, a student wants a ₹180 biryani. Once ₹39 delivery, platform fees, and GST are added, checkout jumps to <strong>₹238</strong> — so they close the app. Right on checkout, Swiggy shows an open <strong>Hostel Block B Pool</strong> where 2 neighbors are already ordering.
+        </p>
 
-        <!-- App Top Bar -->
-        <div class="bg-gradient-to-r from-orange-500 to-orange-600 text-white px-5 py-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-orange-100">
-                <span>Swiggy Campus Drop Zone</span>
-                <span>•</span>
-                <span id="mode-indicator-app">MCP SANDBOX</span>
-                <span id="room-code-pill" class="hidden ml-1 px-1.5 py-0.5 rounded bg-black/25 font-mono text-[10px]"></span>
-              </div>
-              <div class="flex items-center gap-2 mt-0.5">
-                <select id="address-select" onchange="onAddressChange()" class="bg-white/15 hover:bg-white/25 text-white font-bold text-sm rounded-lg px-2.5 py-1 outline-none cursor-pointer border border-white/20">
-                  <option value="addr_hostel_b" class="text-slate-900">Hostel Block B • Main Gate (Campus)</option>
-                  <option value="addr_hostel_d" class="text-slate-900">Hostel Block D • Night Canteen Gate</option>
-                </select>
-                <button onclick="runGetAddresses()" title="Refresh via get_addresses" class="text-xs bg-white/15 hover:bg-white/25 px-2 py-1 rounded-lg font-semibold">↻</button>
-              </div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] uppercase tracking-wider text-orange-100 font-semibold">Next Drop Closes</div>
-              <div id="countdown-timer" class="font-mono font-extrabold text-lg leading-tight">11:48</div>
-            </div>
+        <!-- 2 Simple Takeaway Boxes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <div class="rounded-2xl bg-orange-50/70 border border-orange-100 p-4">
+            <div class="text-xs font-black text-swiggy uppercase tracking-wider">🎓 Student Impact</div>
+            <p id="story-student" class="text-xs sm:text-sm text-slate-700 font-medium mt-1.5">
+              Drops checkout from ₹238 to ₹168 — saving ₹70 without texting anyone on WhatsApp.
+            </p>
           </div>
-
-          <!-- App Stepper -->
-          <div class="mt-3.5 grid grid-cols-4 gap-1.5 text-[11px] font-bold">
-            <button onclick="setAppStep(1)" id="step-tab-1" class="py-1.5 rounded-lg bg-white text-orange-600 shadow-sm">1. Active Pools</button>
-            <button onclick="setAppStep(2)" id="step-tab-2" class="py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25">2. Menu</button>
-            <button onclick="setAppStep(3)" id="step-tab-3" class="py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25">3. Pool Cart (<span id="cart-badge-count">0</span>)</button>
-            <button onclick="setAppStep(4)" id="step-tab-4" class="py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25">4. Drop & Split</button>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-4">
+            <div class="text-xs font-black text-emerald-700 uppercase tracking-wider">🚀 Swiggy Impact</div>
+            <p id="story-swiggy" class="text-xs sm:text-sm text-slate-700 font-medium mt-1.5">
+              Converts abandoned late-night carts into profitable 3x-AOV pooled orders.
+            </p>
           </div>
         </div>
 
-        <!-- STEP 1: ACTIVE HOSTEL POOLS + DISCOVER RESTAURANTS -->
-        <div id="app-step-1" class="p-5 space-y-5">
-
-          <!-- Live Joinable Hostel Drop Pools (Immediate visual clarity for judges!) -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-black text-slate-900 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-green-500 pulse-dot"></span>
-                <span>Open Hostel Pools Right Now</span>
-              </h2>
-              <span class="text-[11px] font-bold text-orange-600">1 Rider • 1 Gate Drop • ₹0 Delivery</span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- Pool Card 1 -->
-              <div class="rounded-2xl bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-300 p-3.5 space-y-2.5 shadow-sm">
-                <div class="flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded-md bg-orange-600 text-white text-[10px] font-extrabold uppercase">2/4 Joined • Hot</span>
-                  <span class="font-mono text-[11px] font-extrabold text-orange-700">₹438 / ₹499 tier</span>
-                </div>
-                <div>
-                  <div class="font-black text-sm text-slate-900">Behrouz Biryani • Block B</div>
-                  <p class="text-[11px] text-slate-600 mt-0.5">Aarav (305) & Riya (212) already added dishes. Add 1 dish to unlock <strong>₹120 OFF (CAMPUS120)</strong>!</p>
-                </div>
-                <button onclick="joinPresetHostelPool('biryani')" class="w-full py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs shadow-sm transition">
-                  Join Block B Pool & Save ₹85+ →
-                </button>
-              </div>
-
-              <!-- Pool Card 2 -->
-              <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-slate-50 border border-indigo-200 p-3.5 space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold uppercase">2/4 Joined</span>
-                  <span class="font-mono text-[11px] font-extrabold text-indigo-700">Free Delivery ✓</span>
-                </div>
-                <div>
-                  <div class="font-black text-sm text-slate-900">Faasos Wraps • Night Canteen</div>
-                  <p class="text-[11px] text-slate-600 mt-0.5">Late-night study group pool. Under ₹200/student with instant 1-tap UPI split.</p>
-                </div>
-                <button onclick="joinPresetHostelPool('rolls')" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition">
-                  Join Wraps Pool →
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Search Bar calling search_restaurants -->
-          <div class="pt-1 border-t border-slate-200">
-            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Or Start a New Pool via Swiggy MCP (<span class="font-mono text-orange-600">search_restaurants</span>)</label>
-            <div class="flex gap-2">
-              <input id="restaurant-query" type="text" value="biryani" placeholder="Try biryani, burger, pizza, rolls..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none" onkeydown="if(event.key==='Enter') runSearchRestaurants()" />
-              <button onclick="runSearchRestaurants()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm shadow-sm transition">Search</button>
-            </div>
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              <button onclick="quickSearch('biryani')" class="text-xs px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 font-semibold border border-orange-200 hover:bg-orange-100">Biryani</button>
-              <button onclick="quickSearch('pizza')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">Pizza</button>
-              <button onclick="quickSearch('rolls')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">Rolls & Wraps</button>
-              <button onclick="quickSearch('bowls')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">Rice Bowls</button>
-            </div>
-          </div>
-
-          <!-- Restaurant Results -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Restaurants Near Campus</h2>
-              <span id="restaurant-count" class="text-xs font-semibold text-slate-500"></span>
-            </div>
-            <div id="restaurant-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <!-- Simple 1-Line Swiggy MCP Strip -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
+          <div class="text-xs text-slate-600">
+            <span class="font-extrabold text-slate-900">⚡ Swiggy MCP behind this step:</span>
+            <span id="story-mcp" class="ml-1">Detects nearby open restaurant & active hostel drop window (<code class="text-swiggy font-bold">search_restaurants</code>)</span>
           </div>
         </div>
 
-        <!-- STEP 2: RESTAURANT MENU + ROOMMATE ADDITIONS -->
-        <div id="app-step-2" class="hidden p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-            <div>
-              <button onclick="setAppStep(1)" class="text-xs font-bold text-orange-600 hover:underline">← Back to Active Pools</button>
-              <h2 id="selected-rest-name" class="text-lg font-black text-slate-900 mt-0.5">Select a restaurant</h2>
-              <p id="selected-rest-meta" class="text-xs text-slate-500">Single-restaurant cart enforced by Swiggy Food MCP</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-xs font-bold text-slate-600">Adding as:</label>
-              <select id="active-member-select" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800">
-                <option value="You (Room 304)">You (Room 304)</option>
-                <option value="Aarav (Room 305)">Aarav (Room 305)</option>
-                <option value="Riya (Room 212)">Riya (Room 212)</option>
-                <option value="Kabir (Room 401)">Kabir (Room 401)</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- AI Hostel Pool Copilot Bar -->
-          <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-orange-400">✨ Hostel Pool AI Cart Optimizer</span>
-              <span class="text-[10px] text-slate-400 font-mono">Respects ₹1,000 MCP Cap</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="aiOptimizePool('budget3')" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 transition">3 Students • ₹180/head</button>
-              <button onclick="aiOptimizePool('unlock499')" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 transition">Hit ₹499 Max-Coupon Tier</button>
-              <button onclick="aiOptimizePool('vegSplit')" class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-orange-500 transition">2 Veg + 1 Non-Veg Combo</button>
-            </div>
-            <p id="ai-copilot-msg" class="text-xs text-slate-300 hidden"></p>
-          </div>
-
-          <!-- Menu Search Filter -->
-          <div class="flex items-center gap-2">
-            <input id="menu-filter" type="text" oninput="renderMenuItems()" placeholder="Filter dishes in this menu..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium outline-none focus:border-orange-500" />
-            <button onclick="setAppStep(3)" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm">
-              View Pool Cart (<span id="menu-cart-count">0</span>) →
-            </button>
-          </div>
-
-          <div id="menu-items-list" class="space-y-2.5 max-h-[410px] overflow-y-auto pr-1 scrollbar-thin"></div>
-        </div>
-
-        <!-- STEP 3: SHARED POOL CART + LIVE SWIGGY MCP CART & COUPONS -->
-        <div id="app-step-3" class="hidden p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-black text-slate-900">Shared Hostel Pool Cart</h2>
-              <p class="text-xs text-slate-500" id="cart-rest-subtitle">Sync directly with Swiggy Food MCP</p>
-            </div>
-            <div class="flex gap-1.5">
-              <button onclick="simulateRoommateJoin()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold hover:bg-indigo-100">+ Roommate Join</button>
-              <button onclick="clearPoolCart()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200">Clear</button>
-            </div>
-          </div>
-
-          <!-- Milestone Bar + ₹1,000 MCP Cap Guard -->
-          <div class="rounded-2xl bg-orange-50 border border-orange-200 p-3.5 space-y-2">
-            <div class="flex justify-between text-xs font-bold">
-              <span id="milestone-text" class="text-orange-800">Add items to unlock Free Delivery (₹199)</span>
-              <span id="cap-text" class="font-mono text-slate-600">₹0 / ₹1,000 MCP Cap</span>
-            </div>
-            <div class="w-full h-2.5 bg-orange-200/70 rounded-full overflow-hidden">
-              <div id="milestone-bar" class="h-full bg-gradient-to-r from-orange-500 to-green-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-            <div class="flex justify-between text-[10px] font-bold text-slate-500">
-              <span>₹199 Free Delivery</span>
-              <span>₹499 Big Coupon Tier</span>
-              <span>₹749 Max Batch Bonus</span>
-              <span>₹1,000 MCP Cap</span>
-            </div>
-          </div>
-
-          <!-- Cart Items Grouped By Student -->
-          <div id="pool-cart-items" class="space-y-2 max-h-[230px] overflow-y-auto pr-1 scrollbar-thin"></div>
-
-          <!-- Live Swiggy MCP Actions -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button onclick="syncCartWithSwiggyMcp()" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition">
-              1. Sync Cart (<span class="font-mono text-orange-400">update_food_cart</span>)
-            </button>
-            <button onclick="fetchCouponsFromSwiggyMcp()" class="py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs shadow-sm transition">
-              2. Fetch Coupons (<span class="font-mono">fetch_food_coupons</span>)
-            </button>
-          </div>
-
-          <!-- Coupons Container -->
-          <div id="coupons-box" class="hidden rounded-2xl border border-green-200 bg-green-50/70 p-3.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-green-800">Available Swiggy Coupons</span>
-              <span id="applied-coupon-badge" class="hidden text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-green-600 text-white"></span>
-            </div>
-            <div id="coupons-list" class="flex flex-wrap gap-2"></div>
-          </div>
-
-          <!-- Solo vs Hostel Pool Savings Comparison -->
-          <div class="rounded-2xl bg-slate-900 text-white p-4 grid grid-cols-3 gap-3 text-center">
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">If Ordered Solo</div>
-              <div id="solo-total" class="text-base font-extrabold text-slate-300 line-through mt-0.5">₹0</div>
-            </div>
-            <div>
-              <div class="text-[10px] uppercase tracking-wider text-orange-300 font-semibold">Hostel Pool Total</div>
-              <div id="pool-total" class="text-lg font-black text-white mt-0.5">₹0</div>
-            </div>
-            <div class="bg-green-500/15 border border-green-500/30 rounded-xl py-1">
-              <div class="text-[10px] uppercase tracking-wider text-green-300 font-semibold">Students Save</div>
-              <div id="pool-savings" class="text-base font-black text-green-400 mt-0.5">₹0</div>
-            </div>
-          </div>
-
-          <!-- Checkout CTA -->
-          <button onclick="confirmPoolOrder()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-black text-sm shadow-lg shadow-orange-500/25 transition">
-            Lock Hostel Pool & Generate 1-Tap UPI Split →
+        <!-- Big Easy Next / Back Buttons -->
+        <div class="flex items-center justify-between pt-2">
+          <button id="btn-back" onclick="prevStep()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition invisible">
+            ← Back
           </button>
-          <p class="text-[11px] text-center text-slate-500">🛡️ Safe Demo Guard active: final <span class="font-mono">place_food_order</span> is intercepted so no real COD order is placed while demoing.</p>
-        </div>
-
-        <!-- STEP 4: ITEMIZED UPI SPLIT + BATCHED HOSTEL GATE DROP -->
-        <div id="app-step-4" class="hidden p-5 space-y-4">
-          <div class="rounded-2xl bg-green-600 text-white p-4 flex items-center justify-between">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-green-100">Hostel Pool Locked • Safe Demo Checkout</div>
-              <h2 class="text-lg font-black mt-0.5" id="order-id-display">Order #SWG-HP-849201</h2>
-              <p class="text-xs text-green-100 mt-0.5">1 Rider • 1 Gate Drop • Color-Coded Hostel Bag Tags</p>
-            </div>
-            <div class="text-right bg-white/15 rounded-xl px-3 py-2">
-              <div class="text-[10px] uppercase font-bold text-green-100">Drop OTP</div>
-              <div class="font-mono font-black text-lg">4829</div>
-            </div>
-          </div>
-
-          <!-- Tracking Progress -->
-          <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-slate-800">Batched Fulfilment Timeline</span>
-              <button onclick="advanceOrderStage()" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-orange-100 text-orange-700 hover:bg-orange-200">Fast-Forward Stage ⏭</button>
-            </div>
-            <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-bold" id="tracking-stages">
-              <div class="p-2 rounded-xl bg-green-100 text-green-800">1. Pool Locked</div>
-              <div class="p-2 rounded-xl bg-slate-100 text-slate-500">2. KDS Batch Prep</div>
-              <div class="p-2 rounded-xl bg-slate-100 text-slate-500">3. 1-Trip Rider</div>
-              <div class="p-2 rounded-xl bg-slate-100 text-slate-500">4. Gate Handoff</div>
-            </div>
-          </div>
-
-          <!-- 1-Tap Auto-UPI Split Card -->
-          <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 class="text-sm font-black text-slate-900">1-Tap Auto-UPI Itemized Split</h3>
-                <p class="text-xs text-slate-500">Discounts, taxes & shared fees apportioned pro-rata automatically</p>
-              </div>
-              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">Zero awkward math</span>
-            </div>
-            <div id="upi-split-list" class="space-y-2"></div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="switchMainTab('ecosystem')" class="py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold">See Rider & KDS View →</button>
-            <button onclick="resetDemoFlow()" class="py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Start Another Pool</button>
-          </div>
+          <button id="btn-next" onclick="nextStep()" class="px-6 py-3 rounded-xl text-sm font-black text-white bg-swiggy hover:bg-swiggyDark shadow-md shadow-orange-500/20 transition">
+            Next: Join Hostel Pool →
+          </button>
         </div>
       </div>
+    </div>
 
-      <!-- RIGHT: LIVE SWIGGY MCP INSPECTOR & TOOL COVERAGE MATRIX (5 cols) -->
-      <div class="lg:col-span-5 space-y-4">
-        <div class="glass rounded-3xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
-                <span>⚡ Swiggy MCP Live Inspector</span>
-              </h2>
-              <p class="text-[11px] text-slate-400">Real-time JSON-RPC 2.0 trace • <span class="font-mono text-orange-400">POST mcp.swiggy.com/food</span></p>
-            </div>
-            <div class="flex gap-1.5">
-              <button onclick="inspectLiveToolsList()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200 border border-slate-700">tools/list</button>
-              <button onclick="clearMcpLogs()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-400">Clear</button>
-            </div>
-          </div>
-
-          <!-- Live MCP Tool Coverage Checklist (lights up green as tools execute!) -->
-          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3 space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold text-slate-300">Swiggy Food MCP Tool Coverage</span>
-              <span id="tool-coverage-count" class="font-mono text-emerald-400 font-bold">0 / 7 executed</span>
-            </div>
-            <div id="mcp-tool-chips" class="flex flex-wrap gap-1.5 text-[10px] font-mono"></div>
-          </div>
-
-          <!-- Architecture Separation Pill -->
-          <div class="grid grid-cols-2 gap-2 text-[11px]">
-            <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-2.5">
-              <div class="font-bold text-emerald-300">Native Swiggy Food MCP</div>
-              <div class="text-slate-400 mt-0.5 text-[10px]">Address, restaurant search, menus, single-restaurant cart sync & live coupon validation</div>
-            </div>
-            <div class="rounded-xl bg-orange-500/10 border border-orange-500/25 p-2.5">
-              <div class="font-bold text-orange-300">Proposed Hostel Pool Layer</div>
-              <div class="text-slate-400 mt-0.5 text-[10px]">15-min hostel drop windows, multi-student cart merging, pro-rata UPI split & bag tags</div>
-            </div>
-          </div>
-
-          <!-- Log Feed -->
-          <div id="mcp-log-feed" class="space-y-2.5 max-h-[450px] overflow-y-auto pr-1 scrollbar-thin">
-            <div class="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-800 rounded-2xl">
-              Click <strong>▶ Run Auto Judge Walkthrough</strong> above or join an open Hostel Pool to watch Swiggy MCP JSON-RPC calls live.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- TAB 2: DELIVERY PARTNER & RESTAURANT KDS ECOSYSTEM VIEW          -->
-    <!-- ================================================================ -->
-    <section id="view-ecosystem" class="hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <!-- Delivery Partner View -->
-        <div class="glass rounded-3xl p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-green-500/15 text-green-300 border border-green-500/30">Delivery Partner Win</span>
-              <h2 class="text-lg font-black text-white mt-2">Hostel Gate Batching Efficiency</h2>
-            </div>
-            <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-              <button onclick="setRiderMode('solo')" id="rider-btn-solo" class="px-3 py-1.5 rounded-lg text-slate-400">3 Solo Trips</button>
-              <button onclick="setRiderMode('batched')" id="rider-btn-batched" class="px-3 py-1.5 rounded-lg bg-swiggy-500 text-white">1 Hostel Pool</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Riders Required</div>
-              <div id="rider-metric-count" class="text-2xl font-black text-green-400 mt-1">1 Rider</div>
-              <div class="text-[11px] text-slate-500 mt-1">Instead of 3 riders queuing at the same hostel gate</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Gate Wait Time</div>
-              <div id="rider-metric-wait" class="text-2xl font-black text-green-400 mt-1">3 mins</div>
-              <div class="text-[11px] text-slate-500 mt-1">Single OTP handoff at scheduled drop window</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Swiggy Cost / Student Order</div>
-              <div id="rider-metric-cost" class="text-2xl font-black text-orange-400 mt-1">₹19</div>
-              <div class="text-[11px] text-slate-500 mt-1">Down ~62% from ₹50 solo late-night run</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Rider Earnings / Hour</div>
-              <div id="rider-metric-earn" class="text-2xl font-black text-indigo-400 mt-1">+28%</div>
-              <div class="text-[11px] text-slate-500 mt-1">Higher batch payout + zero multi-call gate friction</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Restaurant Partner KDS Ticket -->
-        <div class="glass rounded-3xl p-6 space-y-4">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30">Restaurant Partner Win</span>
-            <h2 class="text-lg font-black text-white mt-2">Swiggy Partner KDS — Batch Ticket</h2>
-            <p class="text-xs text-slate-400 mt-1">1 consolidated high-AOV ticket with pre-printed student sub-bag stickers.</p>
-          </div>
-
-          <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4 font-mono text-xs space-y-3">
-            <div class="flex justify-between border-b border-slate-800 pb-2">
-              <span class="text-orange-400 font-bold">HOSTEL POOL #HP-B304</span>
-              <span class="text-green-400 font-bold">AOV ₹697 (3.2x Normal)</span>
-            </div>
-            <div class="space-y-2">
-              <div class="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/30">
-                <div class="text-blue-300 font-bold">BAG #1 [BLUE TAG] — You (Room 304)</div>
-                <div class="text-slate-300 mt-0.5">1x Dum Gosht Biryani Mini • ₹249</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                <div class="text-emerald-300 font-bold">BAG #2 [GREEN TAG] — Aarav (Room 305)</div>
-                <div class="text-slate-300 mt-0.5">1x Subz-E-Biryani (Veg) Mini • ₹219</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <div class="text-amber-300 font-bold">BAG #3 [AMBER TAG] — Riya (Room 212)</div>
-                <div class="text-slate-300 mt-0.5">1x Paneer Subz Biryani Mini • ₹229</div>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-slate-800 flex justify-between text-slate-400">
-              <span>Prep Window: Synchronized 11:30 PM</span>
-              <span class="text-white font-bold">1 Master Bag Seal</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================================================================ -->
-    <!-- TAB 3: SWIGGY P&L UNIT ECONOMICS SIMULATOR                       -->
-    <!-- ================================================================ -->
-    <section id="view-pnl" class="hidden">
-      <div class="glass rounded-3xl p-6 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Slide 4 • Business Impact Simulator</span>
-            <h2 class="text-xl font-black text-white mt-1.5">Swiggy Hostel Pool Unit Economics</h2>
-          </div>
-          <p class="text-xs text-slate-400">Interactive P&L model matching our 5-slide business case</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="space-y-4">
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-slate-300">Active Campuses (Scale)</span>
-                <span id="val-campuses" class="font-mono text-orange-400">100</span>
-              </div>
-              <input id="sl-campuses" type="range" min="1" max="500" value="100" oninput="recalcPnL()" class="w-full accent-orange-500" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-slate-300">Pooled Drops / Campus / Day</span>
-                <span id="val-drops" class="font-mono text-orange-400">40</span>
-              </div>
-              <input id="sl-drops" type="range" min="5" max="150" value="40" oninput="recalcPnL()" class="w-full accent-orange-500" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-slate-300">Avg Students per Hostel Pool</span>
-                <span id="val-students" class="font-mono text-orange-400">3.2</span>
-              </div>
-              <input id="sl-students" type="range" min="2" max="5" step="0.2" value="3.2" oninput="recalcPnL()" class="w-full accent-orange-500" />
-            </div>
-            <div>
-              <div class="flex justify-between text-xs font-bold mb-1">
-                <span class="text-slate-300">Avg Spend per Student (₹)</span>
-                <span id="val-spend" class="font-mono text-orange-400">₹210</span>
-              </div>
-              <input id="sl-spend" type="range" min="120" max="350" step="10" value="210" oninput="recalcPnL()" class="w-full accent-orange-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3.5">
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Pooled Order AOV</div>
-              <div id="out-aov" class="text-2xl font-black text-white mt-1">₹672</div>
-              <div class="text-[11px] text-green-400 mt-1">3.2x vs ₹210 solo basket</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Delivery Cost Saved / Pool</div>
-              <div id="out-saved-drop" class="text-2xl font-black text-green-400 mt-1">₹94</div>
-              <div class="text-[11px] text-slate-400 mt-1">vs solo trips @ ₹48/order</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Annualized Incremental GOV</div>
-              <div id="out-gov" class="text-2xl font-black text-orange-400 mt-1">₹98.1 Cr</div>
-              <div class="text-[11px] text-slate-400 mt-1">High-frequency campus repeat</div>
-            </div>
-            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
-              <div class="text-xs text-slate-400">Annual Last-Mile Savings</div>
-              <div id="out-annual-savings" class="text-2xl font-black text-emerald-400 mt-1">₹13.7 Cr</div>
-              <div class="text-[11px] text-slate-400 mt-1">Direct contribution margin lift</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
-  <!-- OAUTH 2.1 + PKCE MODAL -->
-  <div id="oauth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400">OAuth 2.1 + PKCE + DCR</span>
-          <h3 class="text-lg font-black text-white mt-1.5">Connect Real Swiggy Food MCP</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Optional: switches from Sandbox to your live Swiggy account (<span class="font-mono text-slate-200">mcp.swiggy.com/food</span>). Close the Swiggy mobile app first.</p>
-        </div>
-        <button onclick="closeOAuthModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-
-      <div id="oauth-step-1" class="space-y-3">
-        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 text-xs text-slate-300 space-y-1.5">
-          <div class="font-bold text-white">How login works (30 seconds):</div>
-          <p>1. Click <strong>Open Swiggy Login</strong> and enter your Swiggy phone + OTP.</p>
-          <p>2. On <strong>localhost</strong> it returns automatically. On <strong>Render</strong>, Swiggy redirects to <span class="font-mono text-orange-300">localhost:3000/callback?code=...</span> — copy that address bar URL within 120s and paste it below.</p>
-        </div>
-        <button id="btn-start-oauth" onclick="startSwiggyOAuth()" class="w-full py-3 rounded-xl bg-swiggy-500 hover:bg-swiggy-600 text-white font-extrabold text-sm transition">
-          Step 1: Register Client & Open Swiggy Login ↗
-        </button>
-      </div>
-
-      <div id="oauth-step-2" class="hidden space-y-3 pt-2 border-t border-slate-800">
-        <a id="oauth-fallback-link" href="#" target="_blank" rel="noopener" class="block text-center text-xs font-bold text-orange-400 hover:underline">Didn't open automatically? Click here to open Swiggy Login ↗</a>
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">Step 2 (Cloud/Render only): Paste redirected <span class="font-mono text-orange-300">localhost:3000/callback?code=...</span> URL</label>
-          <input id="oauth-paste-input" type="text" placeholder="http://localhost:3000/callback?code=...&state=..." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-xs font-mono text-white focus:border-orange-500 outline-none" />
-        </div>
-        <button id="btn-finish-oauth" onclick="completeSwiggyOAuth()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm transition">
-          Finish Connection & Switch to Live MCP ✓
-        </button>
-      </div>
-
-      <div id="oauth-error-box" class="hidden rounded-xl bg-red-500/15 border border-red-500/30 p-3 text-xs text-red-300"></div>
-    </div>
-  </div>
-
-  <!-- SHARE POOL LINK MODAL -->
-  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between">
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">Live Shared Room</span>
-          <h3 class="text-lg font-black text-white mt-1">Share Hostel Pool With Roommates</h3>
-        </div>
-        <button onclick="document.getElementById('share-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
-      </div>
-      <p class="text-xs text-slate-300">Anyone opening this link on Render joins your exact Hostel Pool cart live:</p>
-      <div class="flex gap-2">
-        <input id="share-link-input" readonly class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-emerald-300 outline-none" />
-        <button onclick="copyShareLink()" class="px-3.5 py-2 rounded-xl bg-swiggy-500 hover:bg-swiggy-600 text-white font-bold text-xs">Copy</button>
-      </div>
-      <p id="share-copy-status" class="text-[11px] text-emerald-400 hidden">✓ Link copied! Open it in a second tab or phone to see shared pooling.</p>
-    </div>
-  </div>
-
   <script>
-    const CORE_MCP_TOOLS = [
-      'get_addresses',
-      'search_restaurants',
-      'get_restaurant_menu',
-      'update_food_cart',
-      'fetch_food_coupons',
-      'apply_food_coupon',
-      'place_food_order'
-    ];
-
-    const state = {
-      liveMcpConnected: false,
-      executedTools: new Set(),
-      activeRoomCode: null,
-      tourRunning: false,
-      addresses: [
-        { id: 'addr_hostel_b', addressLine: 'Hostel Block B • Main Gate (Campus)', addressCategory: 'Hostel' },
-        { id: 'addr_hostel_d', addressLine: 'Hostel Block D • Night Canteen Gate', addressCategory: 'Hostel' }
-      ],
-      selectedAddressId: 'addr_hostel_b',
-      restaurants: [],
-      selectedRestaurant: null,
-      menuItems: [],
-      poolCart: [],
-      coupons: [],
-      appliedCoupon: null,
-      orderStage: 0,
-      countdownSec: 708
+    const STEPS = {
+      1: {
+        badge: 'Step 1 of 4 • The Student Problem',
+        badgeClass: 'bg-red-50 text-red-600',
+        title: 'Solo ordering on Swiggy feels too expensive for college students.',
+        desc: 'At 11 PM, a student wants a ₹180 biryani. Once ₹39 delivery, platform fees, and GST are added, checkout jumps to <strong>₹238</strong> — so they close the app. Right on checkout, Swiggy shows an open <strong>Hostel Block B Pool</strong> where 2 neighbors are already ordering.',
+        student: 'Sees an instant way to drop checkout from ₹238 to ₹168 without messaging friends on WhatsApp.',
+        swiggy: 'Saves a high-intent student order that would otherwise be abandoned at checkout.',
+        mcp: 'Finds open restaurant & active hostel pool (<code class="text-swiggy font-bold">get_addresses</code> + <code class="text-swiggy font-bold">search_restaurants</code>)',
+        next: 'Next: Join Hostel Pool →'
+      },
+      2: {
+        badge: 'Step 2 of 4 • Join Hostel Pool',
+        badgeClass: 'bg-orange-50 text-swiggy',
+        title: '3 neighbors combine into 1 basket — unlocking ₹0 delivery & ₹120 OFF.',
+        desc: 'With one tap, your ₹180 dish joins Aarav’s (₹190) and Riya’s (₹170) dishes from the exact same restaurant. Together the basket hits <strong>₹540</strong>, automatically crossing Swiggy’s free-delivery and high-coupon thresholds.',
+        student: 'Your personal total immediately drops from ₹238 to ₹168 — a 29% savings in one click.',
+        swiggy: 'Average Order Value jumps 3x (₹540 vs ₹180) on a single consolidated restaurant ticket.',
+        mcp: 'Merges all 3 dishes into one cart & fetches top offer (<code class="text-swiggy font-bold">update_food_cart</code> + <code class="text-swiggy font-bold">fetch_food_coupons</code>)',
+        next: 'Next: See Auto-UPI Split →'
+      },
+      3: {
+        badge: 'Step 3 of 4 • Auto-UPI Split',
+        badgeClass: 'bg-indigo-50 text-indigo-700',
+        title: 'Zero WhatsApp math. Every student pays their exact share via UPI.',
+        desc: 'Today, group ordering fails because one friend gets stuck paying the full bill and awkwardly chasing roommates for ₹12 GST or coupon splits. Swiggy splits the bill, GST, and ₹120 discount fairly — everyone pays their own exact amount.',
+        student: 'Zero social friction — pay ₹168 in one tap while Aarav and Riya pay their shares directly.',
+        swiggy: 'Removes the #1 friction blocking students from placing repeat group orders every week.',
+        mcp: 'Applies <code class="text-swiggy font-bold">apply_food_coupon</code> (CAMPUS120) and allocates discount pro-rata across each student',
+        next: 'Next: Confirm & See 1-Rider Drop →'
+      },
+      4: {
+        badge: 'Step 4 of 4 • 1 Rider, 1 Gate Drop',
+        badgeClass: 'bg-emerald-50 text-emerald-700',
+        title: '1 Swiggy Rider. 3 Color-Coded Bags. 62% lower delivery cost.',
+        desc: 'Instead of 3 different Swiggy riders waiting 15 minutes at the same hostel gate, the restaurant packs 3 color-coded bags inside one parcel. One rider completes a single 3-minute gate handoff using one OTP.',
+        student: 'Grab your labeled Bag #3 at the gate — hot food, zero mix-ups, ₹70 saved.',
+        swiggy: 'Cuts last-mile delivery cost from ₹144 (3 trips) to ₹55 (1 batched trip) — boosting contribution margin & rider earnings.',
+        mcp: 'Confirms single batched hostel order (<code class="text-swiggy font-bold">place_food_order</code>) with sub-bag KDS labels',
+        next: '↺ Replay Demo From Step 1'
+      }
     };
 
-    const DEMO_RESTAURANTS = [
-      { id: 'rest_behrouz_101', name: 'Behrouz Biryani', cuisines: ['Biryani', 'Mughlai', 'Kebabs'], rating: 4.4, deliveryTime: '28 mins', distance: '1.8 km', availabilityStatus: 'OPEN' },
-      { id: 'rest_faasos_202', name: 'Faasos - Wraps, Rolls & Shawarma', cuisines: ['Rolls', 'Fast Food', 'North Indian'], rating: 4.3, deliveryTime: '24 mins', distance: '1.4 km', availabilityStatus: 'OPEN' },
-      { id: 'rest_ovenstory_303', name: 'Oven Story Pizza', cuisines: ['Pizzas', 'Pastas', 'Italian'], rating: 4.2, deliveryTime: '31 mins', distance: '2.1 km', availabilityStatus: 'OPEN' },
-      { id: 'rest_goodbowl_404', name: 'The Good Bowl', cuisines: ['Biryani', 'Bowls', 'North Indian'], rating: 4.3, deliveryTime: '22 mins', distance: '1.2 km', availabilityStatus: 'OPEN' }
-    ];
+    let currentStep = 1;
 
-    const DEMO_MENUS = {
-      rest_behrouz_101: [
-        { id: 'dish_101', name: 'Dum Gosht Biryani Mini', price: 249, veg: false, category: 'Biryani Bowls', inStock: true },
-        { id: 'dish_102', name: 'Subz-E-Biryani (Veg) Mini', price: 219, veg: true, category: 'Biryani Bowls', inStock: true },
-        { id: 'dish_103', name: 'Lazeez Bhuna Murgh Biryani', price: 279, veg: false, category: 'Biryani Bowls', inStock: true },
-        { id: 'dish_104', name: 'Paneer Subz Biryani Mini', price: 229, veg: true, category: 'Biryani Bowls', inStock: true },
-        { id: 'dish_105', name: 'Falafel-E-Khas (4 Pcs)', price: 139, veg: true, category: 'Sides & Starters', inStock: true },
-        { id: 'dish_106', name: 'Gulab Jamun (2 Pcs)', price: 79, veg: true, category: 'Desserts', inStock: true }
-      ],
-      rest_faasos_202: [
-        { id: 'dish_201', name: 'Classic Chicken Tikka Wrap', price: 199, veg: false, category: 'Signature Wraps', inStock: true },
-        { id: 'dish_202', name: 'Double Paneer Tikka Wrap', price: 189, veg: true, category: 'Signature Wraps', inStock: true },
-        { id: 'dish_203', name: 'Cheesy Corn Salsa Wrap', price: 159, veg: true, category: 'Budget Wraps', inStock: true },
-        { id: 'dish_204', name: 'Bhuna Chicken Rice Bowl', price: 229, veg: false, category: 'Rice Bowls', inStock: true },
-        { id: 'dish_205', name: 'Masala Lemonade (300ml)', price: 69, veg: true, category: 'Beverages', inStock: true }
-      ],
-      rest_ovenstory_303: [
-        { id: 'dish_301', name: 'Double Paneer Supreme (Personal)', price: 239, veg: true, category: 'Pizzas', inStock: true },
-        { id: 'dish_302', name: 'Smoked Chicken Pepperoni (Personal)', price: 259, veg: false, category: 'Pizzas', inStock: true },
-        { id: 'dish_303', name: 'Cheese Garlic Bread (4 Pcs)', price: 129, veg: true, category: 'Sides', inStock: true },
-        { id: 'dish_304', name: 'Choco Lava Cake', price: 99, veg: true, category: 'Desserts', inStock: true }
-      ],
-      rest_goodbowl_404: [
-        { id: 'dish_401', name: 'Paneer Tikka Mac & Cheese Bowl', price: 215, veg: true, category: 'Signature Bowls', inStock: true },
-        { id: 'dish_402', name: 'Mughlai Chicken Rice Bowl', price: 225, veg: false, category: 'Signature Bowls', inStock: true },
-        { id: 'dish_403', name: 'Rajma Chawal Homestyle Bowl', price: 159, veg: true, category: 'Student Favorites', inStock: true },
-        { id: 'dish_404', name: 'Butter Chicken Rice Bowl', price: 239, veg: false, category: 'Signature Bowls', inStock: true }
-      ]
-    };
-
-    async function initApp() {
-      startCountdown();
-      recalcPnL();
-      renderToolCoverageChips();
-      await checkAuthStatus();
-      await runGetAddresses();
-
-      // Check if opened via a shared ?pool=HP-XXXX link
-      const params = new URLSearchParams(window.location.search);
-      const poolCode = params.get('pool');
-      if (poolCode) {
-        await joinSharedRoomByCode(poolCode);
-      }
-    }
-
-    function startCountdown() {
-      setInterval(() => {
-        state.countdownSec = state.countdownSec > 0 ? state.countdownSec - 1 : 900;
-        const m = String(Math.floor(state.countdownSec / 60)).padStart(2, '0');
-        const s = String(state.countdownSec % 60).padStart(2, '0');
-        document.getElementById('countdown-timer').textContent = `${m}:${s}`;
-      }, 1000);
-    }
-
-    // =====================================================================
-    // 1-CLICK GUIDED JUDGE WALKTHROUGH (AUTO-DEMONSTRATES FULL FLOW)
-    // =====================================================================
-    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
-    async function runGuidedJudgeTour() {
-      if (state.tourRunning) return;
-      state.tourRunning = true;
-      const btn = document.getElementById('btn-guided-tour');
-      const ticker = document.getElementById('tour-ticker');
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳</span><span>Running Guided Walkthrough...</span>';
-      ticker.classList.remove('hidden');
-
-      try {
-        switchMainTab('student');
-        resetDemoFlow();
-        ticker.textContent = 'Step 1/6: Resolving saved hostel address & searching open campus restaurants via Swiggy MCP...';
-        await runGetAddresses();
-        await sleep(1400);
-
-        ticker.textContent = 'Step 2/6: Opening Behrouz Biryani live menu via get_restaurant_menu...';
-        const targetRest = state.restaurants[0] || DEMO_RESTAURANTS[0];
-        await selectRestaurant(targetRest.id);
-        await sleep(1600);
-
-        ticker.textContent = 'Step 3/6: 3 roommates in Hostel Block B pool their dishes (crossing ₹499 coupon tier, under ₹1,000 MCP cap)...';
-        aiOptimizePool('unlock499');
-        await sleep(1600);
-
-        setAppStep(3);
-        ticker.textContent = 'Step 4/6: Syncing consolidated group cart via update_food_cart & fetching coupons via fetch_food_coupons...';
-        await syncCartWithSwiggyMcp();
-        await sleep(1200);
-        await fetchCouponsFromSwiggyMcp();
-        await sleep(1300);
-
-        ticker.textContent = 'Step 5/6: Applying best hostel coupon via apply_food_coupon — unlocking ₹120 OFF + ₹0 delivery!';
-        const bestCoupon = state.coupons.find(c => c.applicable !== false) || { id: 'CAMPUS120', discount: 120 };
-        await applySwiggyCoupon(bestCoupon.id || bestCoupon.couponCode || 'CAMPUS120', Number(bestCoupon.discount || 120));
-        await sleep(1800);
-
-        ticker.textContent = 'Step 6/6: Locking pool with Safe Demo Guard & generating 1-Tap Pro-Rata UPI Split + Hostel Bag Tags!';
-        await confirmPoolOrder();
-        await sleep(900);
-        advanceOrderStage();
-
-        ticker.textContent = '✅ Walkthrough Complete! Explore Rider & KDS View (Tab 2) and Swiggy P&L Model (Tab 3) above.';
-      } finally {
-        state.tourRunning = false;
-        btn.disabled = false;
-        btn.innerHTML = '<span>▶</span><span>Replay Judge Walkthrough (15s)</span>';
-      }
-    }
-
-    async function joinPresetHostelPool(type) {
-      if (type === 'rolls') {
-        document.getElementById('restaurant-query').value = 'rolls';
-        await runSearchRestaurants();
-        const rest = state.restaurants.find(r => r.name.toLowerCase().includes('faasos')) || state.restaurants[0];
-        if (rest) {
-          await selectRestaurant(rest.id);
-          aiOptimizePool('budget3');
-          setAppStep(3);
+    function setStep(step) {
+      currentStep = step;
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById(`screen-${i}`).classList.toggle('hidden', i !== step);
+        const nav = document.getElementById(`nav-${i}`);
+        if (nav) {
+          nav.className = i === step
+            ? 'px-3 py-1.5 rounded-full bg-orange-100 text-swiggy'
+            : (i < step ? 'px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700' : 'px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100');
         }
-      } else {
-        document.getElementById('restaurant-query').value = 'biryani';
-        await runSearchRestaurants();
-        const rest = state.restaurants[0];
-        if (rest) {
-          await selectRestaurant(rest.id);
-          aiOptimizePool('unlock499');
-          setAppStep(3);
-        }
-      }
-    }
-
-    // =====================================================================
-    // SHAREABLE MULTI-DEVICE POOL ROOM (LIVE ON RENDER)
-    // =====================================================================
-    async function shareLivePoolRoom() {
-      try {
-        const res = await fetch('/api/pools', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            hostel: state.selectedAddressId,
-            restaurant: state.selectedRestaurant || DEMO_RESTAURANTS[0],
-            items: state.poolCart
-          })
-        });
-        const data = await res.json();
-        if (data.ok && data.room) {
-          state.activeRoomCode = data.room.code;
-          const pill = document.getElementById('room-code-pill');
-          pill.textContent = 'ROOM ' + data.room.code;
-          pill.classList.remove('hidden');
-          const url = `${window.location.origin}/?pool=${data.room.code}`;
-          document.getElementById('share-link-input').value = url;
-          document.getElementById('share-copy-status').classList.add('hidden');
-          document.getElementById('share-modal').classList.remove('hidden');
-        }
-      } catch (e) {
-        alert('Could not create shared room: ' + e.message);
-      }
-    }
-
-    function copyShareLink() {
-      const inp = document.getElementById('share-link-input');
-      inp.select();
-      navigator.clipboard?.writeText(inp.value);
-      document.getElementById('share-copy-status').classList.remove('hidden');
-    }
-
-    async function joinSharedRoomByCode(code) {
-      try {
-        const res = await fetch(`/api/pools/${encodeURIComponent(code)}`);
-        const data = await res.json();
-        if (data.ok && data.room) {
-          state.activeRoomCode = data.room.code;
-          const pill = document.getElementById('room-code-pill');
-          pill.textContent = 'ROOM ' + data.room.code;
-          pill.classList.remove('hidden');
-          if (data.room.restaurant) {
-            await selectRestaurant(data.room.restaurant.id);
-          }
-          if (Array.isArray(data.room.items) && data.room.items.length) {
-            state.poolCart = data.room.items;
-            updateCartUI();
-            setAppStep(3);
-          }
-        }
-      } catch {
-        // ignore invalid room code
-      }
-    }
-
-    // =====================================================================
-    // AUTH & OAUTH 2.1 PKCE
-    // =====================================================================
-    async function checkAuthStatus() {
-      try {
-        const res = await fetch('/api/auth/status');
-        const data = await res.json();
-        updateAuthUI(Boolean(data.connected));
-      } catch {
-        updateAuthUI(false);
-      }
-    }
-
-    function updateAuthUI(connected) {
-      state.liveMcpConnected = connected;
-      const pill = document.getElementById('mcp-status-pill');
-      const connectBtn = document.getElementById('connect-btn');
-      const disconnectBtn = document.getElementById('disconnect-btn');
-      const modeIndicator = document.getElementById('mode-indicator-app');
-
-      if (connected) {
-        pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span><span>LIVE Swiggy Food MCP</span>';
-        connectBtn.classList.add('hidden');
-        disconnectBtn.classList.remove('hidden');
-        modeIndicator.textContent = 'LIVE SWIGGY MCP';
-      } else {
-        pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-300 border border-sky-500/25';
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-400 pulse-dot"></span><span>MCP Sandbox Ready</span>';
-        connectBtn.classList.remove('hidden');
-        disconnectBtn.classList.add('hidden');
-        modeIndicator.textContent = 'MCP SANDBOX';
-      }
-    }
-
-    function openOAuthModal() {
-      document.getElementById('oauth-error-box').classList.add('hidden');
-      document.getElementById('oauth-modal').classList.remove('hidden');
-    }
-
-    function closeOAuthModal() {
-      document.getElementById('oauth-modal').classList.add('hidden');
-    }
-
-    async function startSwiggyOAuth() {
-      const btn = document.getElementById('btn-start-oauth');
-      const errBox = document.getElementById('oauth-error-box');
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Discovering OAuth 2.1 endpoints & registering client...';
-
-      try {
-        const res = await fetch('/api/oauth/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'OAuth initialization failed');
-
-        document.getElementById('oauth-fallback-link').href = data.authUrl;
-        document.getElementById('oauth-step-2').classList.remove('hidden');
-        window.open(data.authUrl, '_blank', 'noopener');
-        btn.textContent = 'Swiggy Login Opened — Complete OTP in New Tab ↗';
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-        btn.textContent = 'Retry: Register Client & Open Swiggy Login ↗';
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function completeSwiggyOAuth() {
-      const input = document.getElementById('oauth-paste-input').value.trim();
-      const btn = document.getElementById('btn-finish-oauth');
-      const errBox = document.getElementById('oauth-error-box');
-      errBox.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Exchanging PKCE code with Swiggy...';
-
-      try {
-        const res = await fetch('/api/oauth/complete', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ redirectUrl: input })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || 'Token exchange failed');
-
-        updateAuthUI(true);
-        closeOAuthModal();
-        logMcpEvent('oauth_2_1_pkce', { redirect: 'pkce_token_exchange' }, { connected: true, expiresAt: data.expiresAt }, 185, true);
-        await runGetAddresses();
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Finish Connection & Switch to Live MCP ✓';
-      }
-    }
-
-    async function disconnectSwiggy() {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      updateAuthUI(false);
-      state.addresses = [
-        { id: 'addr_hostel_b', addressLine: 'Hostel Block B • Main Gate (Campus)', addressCategory: 'Hostel' },
-        { id: 'addr_hostel_d', addressLine: 'Hostel Block D • Night Canteen Gate', addressCategory: 'Hostel' }
-      ];
-      state.selectedAddressId = 'addr_hostel_b';
-      renderAddresses();
-      await runSearchRestaurants();
-    }
-
-    // =====================================================================
-    // MCP TOOL INVOCATION WRAPPER & COVERAGE TRACKER
-    // =====================================================================
-    function renderToolCoverageChips() {
-      const wrap = document.getElementById('mcp-tool-chips');
-      const count = CORE_MCP_TOOLS.filter(t => state.executedTools.has(t)).length;
-      document.getElementById('tool-coverage-count').textContent = `${count} / ${CORE_MCP_TOOLS.length} executed`;
-      wrap.innerHTML = CORE_MCP_TOOLS.map(t => {
-        const done = state.executedTools.has(t);
-        return `<span class="px-2 py-0.5 rounded-md border ${done ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 font-bold' : 'bg-slate-900 border-slate-800 text-slate-500'}">${done ? '✓ ' : ''}${t}</span>`;
-      }).join('');
-    }
-
-    async function invokeMcpTool(toolName, args, fallbackFn) {
-      state.executedTools.add(toolName);
-      renderToolCoverageChips();
-
-      if (state.liveMcpConnected) {
-        const res = await fetch('/api/mcp/call', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: toolName, arguments: args })
-        });
-        const payload = await res.json();
-        logMcpEvent(toolName, args, payload.data || payload.rpcError || payload, payload.latencyMs || 0, !payload.simulatedSafetyGuard);
-        if (!res.ok) throw new Error(payload.error || `MCP tool ${toolName} failed`);
-        return payload.data;
-      } else {
-        const started = performance.now();
-        const simulated = fallbackFn(args);
-        const ms = Math.max(48, Math.round(performance.now() - started + 65 + Math.random() * 80));
-        logMcpEvent(toolName, args, simulated, ms, false);
-        return simulated;
-      }
-    }
-
-    async function inspectLiveToolsList() {
-      if (!state.liveMcpConnected) {
-        logMcpEvent('tools/list', {}, {
-          mode: 'schema_exact_sandbox',
-          endpoint: 'https://mcp.swiggy.com/food',
-          tools: CORE_MCP_TOOLS
-        }, 68, false);
-        return;
-      }
-      const res = await fetch('/api/mcp/tools');
-      const data = await res.json();
-      logMcpEvent('tools/list', {}, { count: (data.tools || []).length, names: (data.tools || []).map(t => t.name) }, data.latencyMs || 120, true);
-    }
-
-    function unwrapData(envelope) {
-      if (!envelope) return {};
-      return envelope.data ? envelope.data : envelope;
-    }
-
-    async function runGetAddresses() {
-      try {
-        const res = await invokeMcpTool('get_addresses', {}, () => ({
-          success: true,
-          data: { addresses: state.addresses, resolution: { defaultAddressId: 'addr_hostel_b' } }
-        }));
-        const d = unwrapData(res);
-        if (Array.isArray(d.addresses) && d.addresses.length > 0) {
-          state.addresses = d.addresses;
-          state.selectedAddressId = (d.resolution && d.resolution.defaultAddressId) || d.addresses[0].id;
-        }
-        renderAddresses();
-        await runSearchRestaurants();
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    function renderAddresses() {
-      const sel = document.getElementById('address-select');
-      sel.innerHTML = state.addresses.map(a => {
-        const label = a.addressCategory ? `${a.addressCategory}: ${a.addressLine}` : (a.addressLine || a.id);
-        return `<option value="${escapeHtml(a.id)}" class="text-slate-900" ${a.id === state.selectedAddressId ? 'selected' : ''}>${escapeHtml(label.slice(0, 52))}</option>`;
-      }).join('');
-    }
-
-    function onAddressChange() {
-      state.selectedAddressId = document.getElementById('address-select').value;
-      runSearchRestaurants();
-    }
-
-    function quickSearch(term) {
-      document.getElementById('restaurant-query').value = term;
-      runSearchRestaurants();
-    }
-
-    async function runSearchRestaurants() {
-      const query = document.getElementById('restaurant-query').value.trim() || 'biryani';
-      const listEl = document.getElementById('restaurant-list');
-      listEl.innerHTML = '<div class="col-span-2 text-center py-6 text-xs text-slate-500 font-semibold">Querying Swiggy Food MCP (search_restaurants)...</div>';
-
-      try {
-        const res = await invokeMcpTool('search_restaurants', {
-          addressId: state.selectedAddressId,
-          query
-        }, () => {
-          const q = query.toLowerCase();
-          const filtered = DEMO_RESTAURANTS.filter(r =>
-            r.name.toLowerCase().includes(q) || r.cuisines.join(' ').toLowerCase().includes(q)
-          );
-          return { success: true, data: { restaurants: filtered.length ? filtered : DEMO_RESTAURANTS } };
-        });
-
-        const d = unwrapData(res);
-        const rawList = d.restaurants || d.results || [];
-        state.restaurants = rawList.map(r => ({
-          id: String(r.id || r.restaurantId || ''),
-          name: r.name || 'Restaurant',
-          cuisines: Array.isArray(r.cuisines) ? r.cuisines : (r.cuisine ? [r.cuisine] : ['Campus Favorite']),
-          rating: r.rating || r.avgRating || '4.2',
-          deliveryTime: r.deliveryTime || r.slaString || '25-30 mins',
-          distance: r.distance || r.lastMileTravelString || '1.5 km',
-          availabilityStatus: r.availabilityStatus || (r.isOpen === false ? 'CLOSED' : 'OPEN')
-        }));
-
-        renderRestaurants();
-      } catch (err) {
-        listEl.innerHTML = `<div class="col-span-2 p-4 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    function renderRestaurants() {
-      const listEl = document.getElementById('restaurant-list');
-      document.getElementById('restaurant-count').textContent = `${state.restaurants.length} found`;
-      if (!state.restaurants.length) {
-        listEl.innerHTML = '<div class="col-span-2 text-center py-6 text-xs text-slate-500">No restaurants matched. Try another dish keyword.</div>';
-        return;
-      }
-
-      listEl.innerHTML = state.restaurants.slice(0, 6).map(r => {
-        const isOpen = String(r.availabilityStatus).toUpperCase() === 'OPEN';
-        return `
-          <div class="rounded-2xl border border-slate-200 p-3 bg-white hover:border-orange-400 hover:shadow-md transition flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-extrabold text-xs sm:text-sm text-slate-900 leading-snug">${escapeHtml(r.name)}</h3>
-                <span class="shrink-0 text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isOpen ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'}">★ ${escapeHtml(String(r.rating))}</span>
-              </div>
-              <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(r.cuisines.join(', '))}</p>
-              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 mt-1.5">
-                <span>⏱ ${escapeHtml(String(r.deliveryTime))}</span>
-                <span>•</span>
-                <span>📍 ${escapeHtml(String(r.distance))}</span>
-              </div>
-            </div>
-            <button onclick="selectRestaurant('${escapeHtml(r.id)}')" class="w-full py-1.5 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-700 hover:text-white font-bold text-xs border border-orange-200 hover:border-orange-500 transition">
-              Open Pool Menu →
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function selectRestaurant(restId) {
-      const rest = state.restaurants.find(r => r.id === restId) || DEMO_RESTAURANTS.find(r => r.id === restId);
-      if (!rest) return;
-
-      if (state.selectedRestaurant && state.selectedRestaurant.id !== rest.id && state.poolCart.length > 0) {
-        state.poolCart = [];
-        state.coupons = [];
-        state.appliedCoupon = null;
-      }
-      state.selectedRestaurant = rest;
-      document.getElementById('selected-rest-name').textContent = rest.name;
-      document.getElementById('selected-rest-meta').textContent = `${rest.cuisines.join(', ')} • ${rest.deliveryTime} • Single-restaurant MCP Pool`;
-      setAppStep(2);
-
-      const menuEl = document.getElementById('menu-items-list');
-      menuEl.innerHTML = '<div class="text-center py-8 text-xs text-slate-500 font-semibold">Fetching live menu via Swiggy MCP (get_restaurant_menu)...</div>';
-
-      try {
-        const res = await invokeMcpTool('get_restaurant_menu', {
-          addressId: state.selectedAddressId,
-          restaurantId: rest.id
-        }, () => ({
-          success: true,
-          data: { categories: [{ name: 'Recommended', items: DEMO_MENUS[rest.id] || DEMO_MENUS.rest_behrouz_101 }] }
-        }));
-
-        const d = unwrapData(res);
-        state.menuItems = extractMenuItems(d);
-        renderMenuItems();
-      } catch (err) {
-        menuEl.innerHTML = `<div class="p-4 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">${escapeHtml(err.message)}</div>`;
-      }
-    }
-
-    function extractMenuItems(menuData) {
-      const items = [];
-      const pushItem = (raw, catName) => {
-        if (!raw) return;
-        const rawPrice = Number(raw.price ?? raw.finalPrice ?? raw.defaultPrice ?? 0);
-        const price = rawPrice > 2500 ? Math.round(rawPrice / 100) : Math.round(rawPrice || 199);
-        items.push({
-          id: String(raw.id || raw.menu_item_id || raw.itemId || Math.random()),
-          name: raw.name || 'Menu Dish',
-          price,
-          veg: raw.isVeg === true || raw.veg === true || String(raw.vegClassifier || '').toUpperCase() === 'VEG',
-          category: catName || raw.category || 'Menu',
-          inStock: raw.inStock !== false
-        });
-      };
-
-      if (Array.isArray(menuData.categories)) {
-        for (const cat of menuData.categories) {
-          if (Array.isArray(cat.items)) cat.items.forEach(i => pushItem(i, cat.name));
-          if (Array.isArray(cat.subcategories)) {
-            for (const sub of cat.subcategories) {
-              if (Array.isArray(sub.items)) sub.items.forEach(i => pushItem(i, sub.name || cat.name));
-            }
-          }
-        }
-      } else if (Array.isArray(menuData.items)) {
-        menuData.items.forEach(i => pushItem(i, 'Menu'));
-      }
-      return items.filter(i => i.inStock);
-    }
-
-    function renderMenuItems() {
-      const filter = (document.getElementById('menu-filter').value || '').toLowerCase();
-      const menuEl = document.getElementById('menu-items-list');
-      const filtered = state.menuItems.filter(i => i.name.toLowerCase().includes(filter) || i.category.toLowerCase().includes(filter));
-
-      if (!filtered.length) {
-        menuEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-500">No dishes match your filter.</div>';
-        return;
-      }
-
-      menuEl.innerHTML = filtered.slice(0, 30).map(item => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white hover:border-orange-300 transition">
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="w-3 h-3 rounded-sm border ${item.veg ? 'border-green-600 text-green-600' : 'border-red-600 text-red-600'} flex items-center justify-center text-[8px] font-black">●</span>
-              <span class="font-bold text-xs text-slate-900 truncate">${escapeHtml(item.name)}</span>
-            </div>
-            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.category)} • <span class="font-bold text-slate-800">₹${item.price}</span></div>
-          </div>
-          <button onclick="addItemToPool('${escapeHtml(item.id)}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm">+ Add to Pool</button>
-        </div>
-      `).join('');
-    }
-
-    function addItemToPool(itemId, customMember = null) {
-      const item = state.menuItems.find(i => i.id === itemId);
-      if (!item) return;
-
-      if (getPoolSubtotal() + item.price > 1000) {
-        alert('Swiggy Builders Club MCP enforces a ₹1,000 cart cap per order. Start a second hostel pool wave for extra items!');
-        return;
-      }
-
-      const member = customMember || document.getElementById('active-member-select').value;
-      const existing = state.poolCart.find(c => c.id === item.id && c.member === member);
-      if (existing) existing.qty += 1;
-      else state.poolCart.push({ ...item, qty: 1, member });
-      state.appliedCoupon = null;
-      updateCartUI();
-      syncSharedRoomIfActive();
-    }
-
-    function removeCartEntry(idx) {
-      state.poolCart.splice(idx, 1);
-      state.appliedCoupon = null;
-      updateCartUI();
-      syncSharedRoomIfActive();
-    }
-
-    function clearPoolCart() {
-      state.poolCart = [];
-      state.coupons = [];
-      state.appliedCoupon = null;
-      updateCartUI();
-      syncSharedRoomIfActive();
-    }
-
-    function syncSharedRoomIfActive() {
-      if (!state.activeRoomCode) return;
-      fetch(`/api/pools/${encodeURIComponent(state.activeRoomCode)}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ restaurant: state.selectedRestaurant, items: state.poolCart })
-      }).catch(() => {});
-    }
-
-    function getPoolSubtotal() {
-      return state.poolCart.reduce((sum, c) => sum + c.price * c.qty, 0);
-    }
-
-    function aiOptimizePool(preset) {
-      if (!state.menuItems.length) return;
-      state.poolCart = [];
-      const members = ['You (Room 304)', 'Aarav (Room 305)', 'Riya (Room 212)'];
-      const sorted = [...state.menuItems].sort((a, b) => a.price - b.price);
-      let msg = '';
-
-      if (preset === 'budget3') {
-        members.forEach((m, idx) => {
-          const pick = sorted[Math.min(idx, sorted.length - 1)];
-          if (pick && getPoolSubtotal() + pick.price <= 950) state.poolCart.push({ ...pick, qty: 1, member: m });
-        });
-        msg = 'Picked 3 budget-friendly dishes keeping per-student spend lean while crossing ₹199 Free Delivery.';
-      } else if (preset === 'unlock499') {
-        const mid = sorted.filter(i => i.price >= 160 && i.price <= 280);
-        const pool = mid.length >= 3 ? mid : sorted;
-        members.forEach((m, idx) => {
-          const pick = pool[idx % pool.length];
-          if (pick && getPoolSubtotal() + pick.price <= 950) state.poolCart.push({ ...pick, qty: 1, member: m });
-        });
-        msg = `Built a ₹${getPoolSubtotal()} 3-student basket crossing the ₹499 coupon threshold while staying under the ₹1,000 MCP cap.`;
-      } else {
-        const vegs = sorted.filter(i => i.veg);
-        const nonVegs = sorted.filter(i => !i.veg);
-        const picks = [vegs[0] || sorted[0], vegs[1] || vegs[0] || sorted[1], nonVegs[0] || sorted[2] || sorted[0]].filter(Boolean);
-        picks.forEach((pick, idx) => {
-          if (getPoolSubtotal() + pick.price <= 950) state.poolCart.push({ ...pick, qty: 1, member: members[idx] });
-        });
-        msg = 'Balanced 2 Veg + 1 Non-Veg hostel group cart ready for single-bag batched delivery.';
-      }
-
-      const msgEl = document.getElementById('ai-copilot-msg');
-      msgEl.textContent = msg;
-      msgEl.classList.remove('hidden');
-      updateCartUI();
-      syncSharedRoomIfActive();
-    }
-
-    function simulateRoommateJoin() {
-      if (!state.menuItems.length) return;
-      const pick = state.menuItems[Math.floor(Math.random() * Math.min(state.menuItems.length, 6))];
-      addItemToPool(pick.id, 'Kabir (Room 401)');
-    }
-
-    function updateCartUI() {
-      const totalItems = state.poolCart.reduce((s, c) => s + c.qty, 0);
-      document.getElementById('cart-badge-count').textContent = totalItems;
-      document.getElementById('menu-cart-count').textContent = totalItems;
-
-      const subtotal = getPoolSubtotal();
-      const pct = Math.min(100, Math.round((subtotal / 1000) * 100));
-      document.getElementById('milestone-bar').style.width = `${pct}%`;
-      document.getElementById('cap-text').textContent = `₹${subtotal} / ₹1,000 MCP Cap`;
-
-      let mText = 'Add items to unlock ₹199 Free Delivery';
-      if (subtotal >= 749) mText = '🎉 Max Batch Bonus + Top Coupon Unlocked!';
-      else if (subtotal >= 499) mText = '🔥 Free Delivery + High-Value Coupon Tier Unlocked!';
-      else if (subtotal >= 199) mText = `✅ Free Delivery Unlocked! Add ₹${499 - subtotal} for ₹120 Coupon Tier`;
-      document.getElementById('milestone-text').textContent = mText;
-
-      if (state.selectedRestaurant) {
-        document.getElementById('cart-rest-subtitle').textContent = `${state.selectedRestaurant.name} • Single-restaurant MCP cart`;
-      }
-
-      const listEl = document.getElementById('pool-cart-items');
-      if (!state.poolCart.length) {
-        listEl.innerHTML = '<div class="text-center py-6 text-xs text-slate-400 border border-dashed border-slate-300 rounded-2xl">Pool cart is empty. Add items from the menu!</div>';
-      } else {
-        listEl.innerHTML = state.poolCart.map((c, idx) => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="min-w-0">
-              <div class="text-[10px] font-extrabold text-orange-600 uppercase">${escapeHtml(c.member)}</div>
-              <div class="text-xs font-bold text-slate-900 truncate">${c.qty}x ${escapeHtml(c.name)}</div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs font-extrabold text-slate-800">₹${c.price * c.qty}</span>
-              <button onclick="removeCartEntry(${idx})" class="text-slate-400 hover:text-red-500 text-xs font-bold px-1.5">✕</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      const uniqueMembers = Math.max(1, new Set(state.poolCart.map(c => c.member)).size);
-      const gst = Math.round(subtotal * 0.05);
-      const soloTotal = subtotal > 0 ? subtotal + gst + (uniqueMembers * 49) : 0;
-      const discount = state.appliedCoupon ? Number(state.appliedCoupon.discount || 0) : 0;
-      const poolDelivery = subtotal >= 199 || subtotal === 0 ? 0 : 39;
-      const poolPlatform = subtotal > 0 ? 12 : 0;
-      const poolTotal = subtotal > 0 ? Math.max(0, subtotal + gst + poolDelivery + poolPlatform - discount) : 0;
-      const savings = Math.max(0, soloTotal - poolTotal);
-
-      document.getElementById('solo-total').textContent = `₹${soloTotal}`;
-      document.getElementById('pool-total').textContent = `₹${poolTotal}`;
-      document.getElementById('pool-savings').textContent = `₹${savings}`;
-    }
-
-    async function syncCartWithSwiggyMcp() {
-      if (!state.selectedRestaurant || !state.poolCart.length) {
-        alert('Add at least one dish to the pool cart first.');
-        return;
-      }
-
-      const merged = new Map();
-      for (const item of state.poolCart) merged.set(item.id, (merged.get(item.id) || 0) + item.qty);
-      const cartItems = Array.from(merged.entries()).map(([menu_item_id, quantity]) => ({ menu_item_id, quantity }));
-
-      try {
-        await invokeMcpTool('update_food_cart', {
-          addressId: state.selectedAddressId,
-          restaurantId: state.selectedRestaurant.id,
-          restaurantName: state.selectedRestaurant.name,
-          cartItems
-        }, () => ({
-          success: true,
-          data: { restaurantName: state.selectedRestaurant.name, itemCount: cartItems.reduce((a, b) => a + b.quantity, 0), subtotal: getPoolSubtotal(), synced: true }
-        }));
-      } catch (err) {
-        alert('update_food_cart error: ' + err.message);
-      }
-    }
-
-    async function fetchCouponsFromSwiggyMcp() {
-      if (!state.poolCart.length) {
-        alert('Add items to the pool cart first.');
-        return;
-      }
-      try {
-        const res = await invokeMcpTool('fetch_food_coupons', { addressId: state.selectedAddressId }, () => {
-          const sub = getPoolSubtotal();
-          return {
-            success: true,
-            data: {
-              sections: [{
-                coupons: [
-                  { id: 'CAMPUS120', title: 'Flat ₹120 OFF above ₹499', discount: 120, applicable: sub >= 499 },
-                  { id: 'SWIGGYIT', title: 'Flat ₹75 OFF above ₹249', discount: 75, applicable: sub >= 249 },
-                  { id: 'HOSTELFREE', title: 'Zero Delivery + ₹40 OFF', discount: 40, applicable: sub >= 199 }
-                ]
-              }]
-            }
-          };
-        });
-
-        const d = unwrapData(res);
-        state.coupons = Array.isArray(d.sections) ? d.sections.flatMap(s => s.coupons || []) : (d.coupons || []);
-        renderCoupons();
-      } catch (err) {
-        alert('fetch_food_coupons error: ' + err.message);
-      }
-    }
-
-    function renderCoupons() {
-      const box = document.getElementById('coupons-box');
-      const listEl = document.getElementById('coupons-list');
-      box.classList.remove('hidden');
-
-      if (!state.coupons.length) {
-        listEl.innerHTML = '<span class="text-xs text-slate-500">No COD-applicable coupons returned for this cart right now.</span>';
-        return;
-      }
-
-      listEl.innerHTML = state.coupons.slice(0, 6).map(c => {
-        const code = c.id || c.couponCode || c.code || 'OFFER';
-        const title = c.title || c.description || code;
-        const ok = c.applicable !== false;
-        return `
-          <button onclick="applySwiggyCoupon('${escapeHtml(code)}', ${Number(c.discount || 80)})" ${ok ? '' : 'disabled'} class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${ok ? 'bg-white border-green-400 text-green-800 hover:bg-green-600 hover:text-white' : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'}">
-            ${escapeHtml(code)} <span class="font-normal opacity-80">• ${escapeHtml(title.slice(0, 28))}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    async function applySwiggyCoupon(code, fallbackDiscount) {
-      try {
-        const res = await invokeMcpTool('apply_food_coupon', { couponCode: code, addressId: state.selectedAddressId }, () => ({
-          success: true,
-          data: { couponCode: code, discountAmount: fallbackDiscount, message: `${code} applied to hostel pool cart` }
-        }));
-
-        const d = unwrapData(res);
-        const appliedDiscount = Number(d.discountAmount || d.couponDiscount || fallbackDiscount || 75);
-        state.appliedCoupon = { code, discount: appliedDiscount };
-        const badge = document.getElementById('applied-coupon-badge');
-        badge.textContent = `${code} (-₹${appliedDiscount})`;
-        badge.classList.remove('hidden');
-        updateCartUI();
-      } catch (err) {
-        alert('apply_food_coupon error: ' + err.message);
-      }
-    }
-
-    async function confirmPoolOrder() {
-      if (!state.poolCart.length) {
-        alert('Add dishes to your Hostel Pool first.');
-        return;
-      }
-      const res = await invokeMcpTool('place_food_order', {
-        addressId: state.selectedAddressId,
-        paymentMethod: 'COD_SAFE_DEMO_GUARD'
-      }, () => ({
-        success: true,
-        demoMode: true,
-        orderId: 'SWG-HP-' + Math.floor(100000 + Math.random() * 900000),
-        status: 'BATCH_CONFIRMED_DEMO'
-      }));
-
-      const d = unwrapData(res);
-      document.getElementById('order-id-display').textContent = `Order #${d.orderId || 'SWG-HP-849201'}`;
-      renderUpiSplit();
-      state.orderStage = 0;
-      renderTrackingStages();
-      setAppStep(4);
-    }
-
-    function renderUpiSplit() {
-      const subtotal = getPoolSubtotal();
-      const discount = state.appliedCoupon ? Number(state.appliedCoupon.discount || 0) : 0;
-      const gst = Math.round(subtotal * 0.05);
-      const poolDelivery = subtotal >= 199 ? 0 : 39;
-      const poolPlatform = 12;
-      const grandTotal = Math.max(0, subtotal + gst + poolDelivery + poolPlatform - discount);
-
-      const byMember = new Map();
-      for (const item of state.poolCart) {
-        const cur = byMember.get(item.member) || { raw: 0, items: [] };
-        cur.raw += item.price * item.qty;
-        cur.items.push(`${item.qty}x ${item.name}`);
-        byMember.set(item.member, cur);
-      }
-
-      const tagColors = ['bg-blue-100 text-blue-800', 'bg-emerald-100 text-emerald-800', 'bg-amber-100 text-amber-800', 'bg-purple-100 text-purple-800'];
-      let idx = 0;
-      const html = [];
-      for (const [member, info] of byMember.entries()) {
-        const share = subtotal > 0 ? Math.round((info.raw / subtotal) * grandTotal) : 0;
-        const soloEstimate = info.raw + Math.round(info.raw * 0.05) + 49;
-        const saved = Math.max(0, soloEstimate - share);
-        const tag = tagColors[idx % tagColors.length];
-        idx++;
-        html.push(`
-          <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${tag}">BAG #${idx}</span>
-                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(member)}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(info.items.join(', '))}</div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-sm font-black text-slate-900">₹${share}</div>
-              <div class="text-[10px] font-bold text-green-600">Saved ₹${saved}</div>
-            </div>
-          </div>
-        `);
-      }
-      document.getElementById('upi-split-list').innerHTML = html.join('');
-    }
-
-    function advanceOrderStage() {
-      state.orderStage = (state.orderStage + 1) % 4;
-      renderTrackingStages();
-    }
-
-    function renderTrackingStages() {
-      const stages = document.getElementById('tracking-stages').children;
-      for (let i = 0; i < stages.length; i++) {
-        stages[i].className = i <= state.orderStage
-          ? 'p-2 rounded-xl bg-green-100 text-green-800 font-extrabold'
-          : 'p-2 rounded-xl bg-slate-100 text-slate-500';
-      }
-    }
-
-    function resetDemoFlow() {
-      state.poolCart = [];
-      state.appliedCoupon = null;
-      state.coupons = [];
-      document.getElementById('coupons-box').classList.add('hidden');
-      document.getElementById('applied-coupon-badge').classList.add('hidden');
-      updateCartUI();
-      setAppStep(1);
-    }
-
-    function logMcpEvent(toolName, requestObj, responseObj, latencyMs, isLive) {
-      const feed = document.getElementById('mcp-log-feed');
-      if (feed.children.length === 1 && feed.children[0].textContent.includes('Run Auto Judge Walkthrough')) {
-        feed.innerHTML = '';
-      }
-
-      const time = new Date().toLocaleTimeString([], { hour12: false });
-      const card = document.createElement('div');
-      card.className = 'rounded-2xl bg-slate-950/90 border border-slate-800 p-3 text-xs space-y-2';
-      card.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${isLive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-sky-500/15 text-sky-300 border border-sky-500/25'}">${isLive ? 'LIVE MCP' : 'SANDBOX'}</span>
-            <span class="font-mono font-bold text-orange-400 truncate">${escapeHtml(toolName)}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0 text-[10px] font-mono text-slate-400">
-            <span>${latencyMs}ms</span>
-            <span>${time}</span>
-          </div>
-        </div>
-        <details>
-          <summary class="cursor-pointer text-[11px] font-semibold text-slate-400 hover:text-slate-200 select-none">Inspect JSON-RPC Request / Response</summary>
-          <div class="mt-2 space-y-1.5">
-            <pre class="p-2 rounded-lg bg-slate-900 text-[10px] font-mono text-sky-300 overflow-x-auto max-h-32">${escapeHtml(JSON.stringify({ method: 'tools/call', params: { name: toolName, arguments: requestObj } }, null, 2))}</pre>
-            <pre class="p-2 rounded-lg bg-slate-900 text-[10px] font-mono text-emerald-300 overflow-x-auto max-h-44">${escapeHtml(JSON.stringify(responseObj, null, 2).slice(0, 1800))}</pre>
-          </div>
-        </details>
-      `;
-      feed.prepend(card);
-    }
-
-    function clearMcpLogs() {
-      document.getElementById('mcp-log-feed').innerHTML = '<div class="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-800 rounded-2xl">Inspector cleared. Trigger any action to inspect JSON-RPC calls.</div>';
-    }
-
-    function switchMainTab(tab) {
-      ['student', 'ecosystem', 'pnl'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = t === tab
-          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-swiggy-500 text-white transition'
-          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
       });
+
+      const s = STEPS[step];
+      const badge = document.getElementById('story-badge');
+      badge.textContent = s.badge;
+      badge.className = `text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full ${s.badgeClass}`;
+      document.getElementById('story-title').textContent = s.title;
+      document.getElementById('story-desc').innerHTML = s.desc;
+      document.getElementById('story-student').textContent = s.student;
+      document.getElementById('story-swiggy').textContent = s.swiggy;
+      document.getElementById('story-mcp').innerHTML = s.mcp;
+      document.getElementById('btn-next').textContent = s.next;
+      document.getElementById('btn-back').style.visibility = step === 1 ? 'hidden' : 'visible';
+      document.getElementById('phone-screen').scrollTop = 0;
     }
 
-    function setAppStep(step) {
-      [1, 2, 3, 4].forEach(s => {
-        document.getElementById(`app-step-${s}`).classList.toggle('hidden', s !== step);
-        const btn = document.getElementById(`step-tab-${s}`);
-        btn.className = s === step
-          ? 'py-1.5 rounded-lg bg-white text-orange-600 shadow-sm'
-          : 'py-1.5 rounded-lg bg-white/15 text-white hover:bg-white/25';
-      });
+    function nextStep() {
+      setStep(currentStep < 4 ? currentStep + 1 : 1);
     }
 
-    function setRiderMode(mode) {
-      const soloBtn = document.getElementById('rider-btn-solo');
-      const batchBtn = document.getElementById('rider-btn-batched');
-      if (mode === 'solo') {
-        soloBtn.className = 'px-3 py-1.5 rounded-lg bg-swiggy-500 text-white';
-        batchBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400';
-        document.getElementById('rider-metric-count').textContent = '3 Riders';
-        document.getElementById('rider-metric-wait').textContent = '14 mins';
-        document.getElementById('rider-metric-cost').textContent = '₹50';
-        document.getElementById('rider-metric-earn').textContent = 'Baseline';
-      } else {
-        batchBtn.className = 'px-3 py-1.5 rounded-lg bg-swiggy-500 text-white';
-        soloBtn.className = 'px-3 py-1.5 rounded-lg text-slate-400';
-        document.getElementById('rider-metric-count').textContent = '1 Rider';
-        document.getElementById('rider-metric-wait').textContent = '3 mins';
-        document.getElementById('rider-metric-cost').textContent = '₹19';
-        document.getElementById('rider-metric-earn').textContent = '+28%';
-      }
+    function prevStep() {
+      if (currentStep > 1) setStep(currentStep - 1);
     }
-
-    function recalcPnL() {
-      const campuses = Number(document.getElementById('sl-campuses').value);
-      const drops = Number(document.getElementById('sl-drops').value);
-      const students = Number(document.getElementById('sl-students').value);
-      const spend = Number(document.getElementById('sl-spend').value);
-
-      document.getElementById('val-campuses').textContent = campuses;
-      document.getElementById('val-drops').textContent = drops;
-      document.getElementById('val-students').textContent = students.toFixed(1);
-      document.getElementById('val-spend').textContent = `₹${spend}`;
-
-      const aov = Math.round(students * spend);
-      const soloDeliveryCost = students * 48;
-      const batchedDeliveryCost = 60;
-      const savedPerDrop = Math.max(0, Math.round(soloDeliveryCost - batchedDeliveryCost));
-      const annualGovCr = (campuses * drops * aov * 365) / 1e7;
-      const annualSavingsCr = (campuses * drops * savedPerDrop * 365) / 1e7;
-
-      document.getElementById('out-aov').textContent = `₹${aov}`;
-      document.getElementById('out-saved-drop').textContent = `₹${savedPerDrop}`;
-      document.getElementById('out-gov').textContent = `₹${annualGovCr.toFixed(1)} Cr`;
-      document.getElementById('out-annual-savings').textContent = `₹${annualSavingsCr.toFixed(1)} Cr`;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>

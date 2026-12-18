@@ -1,7 +1,7 @@
 {
   "name": "swiggy-hostel-pool-mcp",
-  "version": "2.0.0",
-  "description": "Swiggy Hostel Pool - Food for Thought 2.0 Judge-Ready Prototype powered by Swiggy Food MCP",
+  "version": "4.0.0",
+  "description": "Swiggy Hostel Pool - Ultra-Simple Interactive Demo for Swiggy Food for Thought 2.0",
   "main": "server.js",
   "engines": {
     "node": ">=18.0.0"
@@ -10,7 +10,6 @@
     "start": "node server.js"
   },
   "dependencies": {
-    "cookie-parser": "^1.4.7",
     "express": "^4.21.2"
   }
 }
