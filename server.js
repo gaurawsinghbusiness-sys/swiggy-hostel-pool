@@ -228,17 +228,17 @@ async function ensureFreshSession(req, res) {
 
   if (isExpiring && session.refresh_token && session.token_endpoint && session.client_id) {
     try {
-      const params = new URLSearchParams({
+      const refreshBody = {
         grant_type: 'refresh_token',
         refresh_token: session.refresh_token,
         client_id: session.client_id
-      });
-      if (session.client_secret) params.set('client_secret', session.client_secret);
+      };
+      if (session.client_secret) refreshBody.client_secret = session.client_secret;
 
       const refreshRes = await fetchJsonSafe(session.token_endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: params.toString()
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(refreshBody)
       });
 
       if (refreshRes.ok && refreshRes.data && refreshRes.data.access_token) {
@@ -463,9 +463,10 @@ app.post('/api/oauth/start', async (req, res) => {
     authUrl.searchParams.set('code_challenge', challenge);
     authUrl.searchParams.set('code_challenge_method', 'S256');
     authUrl.searchParams.set('state', state);
-    if (meta.scopes_supported && meta.scopes_supported.length > 0) {
-      authUrl.searchParams.set('scope', meta.scopes_supported.join(' '));
-    }
+    const scopes = (meta.scopes_supported && meta.scopes_supported.length > 0)
+      ? meta.scopes_supported.join(' ')
+      : 'mcp:tools';
+    authUrl.searchParams.set('scope', scopes);
 
     const pending = {
       state,
@@ -501,22 +502,32 @@ async function exchangeAuthorizationCode(req, res, code, incomingState) {
     throw new Error('OAuth state mismatch. Please restart the login flow.');
   }
 
-  const form = new URLSearchParams({
+  const tokenPayload = {
     grant_type: 'authorization_code',
     code,
     redirect_uri: pending.redirect_uri,
     client_id: pending.client_id,
     code_verifier: pending.verifier
-  });
+  };
   if (pending.client_secret) {
-    form.set('client_secret', pending.client_secret);
+    tokenPayload.client_secret = pending.client_secret;
   }
 
-  const tokenRes = await fetchJsonSafe(pending.token_endpoint, {
+  let tokenRes = await fetchJsonSafe(pending.token_endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: form.toString()
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(tokenPayload)
   });
+
+  if (!tokenRes.ok) {
+    const form = new URLSearchParams(tokenPayload);
+    const fallbackRes = await fetchJsonSafe(pending.token_endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form.toString()
+    });
+    if (fallbackRes.ok) tokenRes = fallbackRes;
+  }
 
   if (!tokenRes.ok || !tokenRes.data || !tokenRes.data.access_token) {
     throw new Error(`Token exchange failed (${tokenRes.status}): ${tokenRes.text.slice(0, 240)}`);
