@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, version: '4.0.0', app: 'Swiggy Hostel Pool (Simple Judge Demo)' });
+  res.json({ ok: true, version: '5.0.0', app: 'Swiggy Hostel Pool (Live Realistic Demo)' });
 });
 
 app.get('*', (req, res) => {
@@ -15,5 +15,5 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Swiggy Hostel Pool v4 (Simple Demo) running at http://localhost:${PORT}`);
+  console.log(`Swiggy Hostel Pool v5 (Live Realistic Demo) running at http://localhost:${PORT}`);
 });

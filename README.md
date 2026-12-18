@@ -1,5 +1,5 @@
-# Swiggy Hostel Pool — Food for Thought 2.0 Demo (v4 Simple Edition)
+# Swiggy Hostel Pool — Food for Thought 2.0 Demo (v5 Live Realistic Math)
 
-An ultra-simple, 4-step interactive Swiggy mobile prototype showing how **Swiggy Hostel Pool** solves high solo delivery fees for college students while cutting Swiggy's last-mile cost.
+Simple 4-step Swiggy mobile feature prototype with interactive product selection, live Before vs. After bill comparison, and realistic 2026 Swiggy India fee & GST calculations (5% food GST, ₹18 platform fee incl. 18% GST, 5% delivery GST effective Nov 2026, tiered coupons, and pro-rata UPI split).
 
 > Keep this repository **Private** per Swiggy Food for Thought 2.0 rules.

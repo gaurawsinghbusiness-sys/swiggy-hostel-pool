@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Swiggy Hostel Pool — Simple Interactive Demo</title>
+  <title>Swiggy Hostel Pool — Live Interactive Demo</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,40 +22,40 @@
     body { background: #F5F6FA; color: #0F172A; }
     .phone {
       width: 100%;
-      max-width: 375px;
+      max-width: 382px;
       background: #FFFFFF;
       border-radius: 38px;
       border: 9px solid #111827;
       box-shadow: 0 24px 55px -15px rgba(15, 23, 42, 0.22);
       overflow: hidden;
     }
-    .phone-screen { height: 600px; overflow-y: auto; background: #F8F9FB; }
+    .phone-screen { height: 625px; overflow-y: auto; background: #F8F9FB; }
     .phone-screen::-webkit-scrollbar { width: 4px; }
     .phone-screen::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
     .veg { width: 12px; height: 12px; border: 1.5px solid #16A34A; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .veg::after { content: ''; width: 5px; height: 5px; border-radius: 99px; background: #16A34A; }
     .nonveg { width: 12px; height: 12px; border: 1.5px solid #DC2626; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .nonveg::after { content: ''; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-bottom: 5.5px solid #DC2626; }
-    .fade-in { animation: fadeIn 0.28s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.24s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="min-h-screen font-sans antialiased flex flex-col">
 
-  <!-- ULTRA-CLEAN HEADER -->
-  <header class="bg-white border-b border-slate-200">
-    <div class="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
+  <!-- CLEAN TOP HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-swiggy text-white font-black text-lg flex items-center justify-center shadow-sm">S</div>
         <div>
           <div class="font-extrabold text-slate-900 text-base leading-tight">Swiggy Hostel Pool</div>
-          <div class="text-xs text-slate-500">Swiggy Food for Thought 2.0 • Prototype Demo</div>
+          <div class="text-xs text-slate-500">Swiggy Food for Thought 2.0 • Live Prototype</div>
         </div>
       </div>
 
-      <!-- Simple Step Indicator -->
-      <div class="hidden sm:flex items-center gap-1.5 text-xs font-bold">
-        <button onclick="setStep(1)" id="nav-1" class="px-3 py-1.5 rounded-full bg-orange-100 text-swiggy">1. The Problem</button>
+      <!-- Clean 4-Step Indicator -->
+      <div class="hidden md:flex items-center gap-1.5 text-xs font-bold">
+        <button onclick="setStep(1)" id="nav-1" class="px-3 py-1.5 rounded-full bg-orange-100 text-swiggy">1. Solo Problem</button>
         <span class="text-slate-300">→</span>
         <button onclick="setStep(2)" id="nav-2" class="px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100">2. Join Pool</button>
         <span class="text-slate-300">→</span>
@@ -66,15 +66,15 @@
     </div>
   </header>
 
-  <!-- CENTERED 2-COLUMN DEMO -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-5 py-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+  <!-- MAIN 2-COLUMN WORKSPACE -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
 
     <!-- ============================================================== -->
-    <!-- LEFT: REALISTIC SWIGGY MOBILE SCREEN (5 cols)                  -->
+    <!-- LEFT: REALISTIC SWIGGY MOBILE PHONE (5 cols)                   -->
     <!-- ============================================================== -->
     <div class="lg:col-span-5 flex justify-center">
       <div class="phone">
-        <!-- Status Bar -->
+        <!-- Phone Status Bar -->
         <div class="bg-white px-6 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold text-slate-900">
           <span>11:15 PM</span>
           <div class="w-20 h-4 bg-slate-900 rounded-full"></div>
@@ -84,150 +84,127 @@
         <div class="phone-screen" id="phone-screen">
 
           <!-- ======================================================== -->
-          <!-- SCREEN 1: THE PROBLEM (EXPENSIVE SOLO CHECKOUT)          -->
+          <!-- SCREEN 1: SOLO CHECKOUT + LIVE ADD/REMOVE PRODUCTS       -->
           <!-- ======================================================== -->
           <div id="screen-1" class="fade-in p-4 space-y-3.5">
-            <!-- Swiggy Checkout Header -->
             <div class="flex items-center justify-between pb-2 border-b border-slate-200">
               <div>
                 <div class="text-sm font-black text-slate-900">Behrouz Biryani</div>
-                <div class="text-[11px] text-slate-500">Delivering to: Hostel Block B Gate</div>
+                <div class="text-[11px] text-slate-500">Hostel Block B Gate • 1.8 km</div>
               </div>
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">Solo Order</span>
             </div>
 
-            <!-- Single Student Item -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="nonveg"></span>
-                <div>
-                  <div class="text-xs font-extrabold text-slate-900">Chicken Dum Biryani Mini</div>
-                  <div class="text-[11px] text-slate-500">1x • Your late-night dinner</div>
-                </div>
+            <!-- Interactive Product Picker (Tap + / - to change cart LIVE!) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Pick Your Meal (Live)</span>
+                <span class="text-[10px] font-bold text-swiggy" id="s1-item-count">1 item selected</span>
               </div>
-              <div class="text-xs font-black text-slate-900">₹180</div>
+              <div id="s1-menu-picker" class="space-y-1.5"></div>
             </div>
 
-            <!-- Painful Solo Bill Breakdown -->
-            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2 text-xs">
-              <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Solo Bill Breakdown</div>
+            <!-- Realistic 2026 Swiggy Solo Bill Breakdown -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-1.5 text-xs">
+              <div class="flex items-center justify-between pb-1">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Realistic Solo Bill</span>
+                <span class="text-[10px] font-semibold text-slate-400">2026 Swiggy Rates</span>
+              </div>
               <div class="flex justify-between text-slate-600">
                 <span>Item Total</span>
-                <span class="font-semibold text-slate-900">₹180</span>
+                <span class="font-bold text-slate-900" id="s1-food">₹180</span>
               </div>
-              <div class="flex justify-between text-red-600 font-semibold">
-                <span>Delivery Fee (Below ₹199)</span>
-                <span>+ ₹39</span>
-              </div>
-              <div class="flex justify-between text-red-600 font-semibold">
-                <span>Platform & Packaging Fee</span>
-                <span>+ ₹10</span>
+              <div class="flex justify-between text-slate-600" id="s1-coupon-row">
+                <span id="s1-coupon-label">Solo Coupon</span>
+                <span class="font-bold text-emerald-600" id="s1-coupon">₹0</span>
               </div>
               <div class="flex justify-between text-slate-600">
-                <span>GST & Restaurant Charges</span>
-                <span>+ ₹9</span>
+                <span>Restaurant Packaging</span>
+                <span id="s1-pack">+ ₹15</span>
+              </div>
+              <div class="flex justify-between text-red-600 font-semibold">
+                <span id="s1-del-label">Delivery Fee (incl. 5% GST)</span>
+                <span id="s1-del">+ ₹40</span>
+              </div>
+              <div class="flex justify-between text-red-600 font-semibold">
+                <span>Platform Fee (incl. 18% GST)</span>
+                <span id="s1-plat">+ ₹18</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Food & Pack GST (5%)</span>
+                <span id="s1-gst">+ ₹10</span>
               </div>
               <div class="pt-2 border-t border-slate-200 flex justify-between text-sm font-black text-slate-900">
                 <span>To Pay Solo</span>
-                <span class="text-red-600">₹238</span>
+                <span class="text-red-600" id="s1-total">₹263</span>
               </div>
-              <div class="rounded-xl bg-red-50 text-red-700 px-3 py-2 text-[11px] font-semibold">
-                😣 ₹58 extra in fees on a ₹180 meal — most students close the app here.
+              <div class="rounded-xl bg-red-50 text-red-700 px-3 py-2 text-[11px] font-semibold" id="s1-pain-note">
+                😣 ₹83 in extra charges (+46% on a ₹180 meal) — students abandon cart here.
               </div>
             </div>
 
-            <!-- THE MAGIC SWIGGY HOSTEL POOL PROMPT -->
-            <div class="rounded-2xl bg-gradient-to-br from-swiggy to-orange-600 text-white p-4 shadow-lg shadow-orange-500/25 space-y-2.5">
+            <!-- Live Hostel Pool Conversion Card -->
+            <div class="rounded-2xl bg-gradient-to-br from-swiggy to-orange-600 text-white p-4 shadow-lg shadow-orange-500/20 space-y-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">✨ New: Swiggy Hostel Pool</span>
-                <span class="text-[11px] font-extrabold bg-black/20 px-2 py-0.5 rounded-lg">Closes in 11:40</span>
+                <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">✨ Swiggy Hostel Pool</span>
+                <span class="text-[11px] font-extrabold bg-black/20 px-2 py-0.5 rounded-lg" id="phone-timer">Closes in 11:40</span>
               </div>
-              <div class="text-sm font-black leading-snug">
-                2 friends in Hostel Block B are ordering from Behrouz right now!
+              <div class="text-sm font-black leading-snug" id="s1-pool-pitch">
+                2 neighbors in Hostel Block B are ordering from Behrouz right now!
               </div>
-              <p class="text-[11px] text-orange-50">
-                Combine your order to get <strong>₹0 delivery + ₹120 OFF</strong> and pay only <strong>₹168</strong>.
+              <p class="text-[11px] text-orange-50" id="s1-pool-sub">
+                Combine to unlock <strong>₹0 delivery + ₹100 OFF</strong> and pay only <strong>₹176</strong>.
               </p>
-              <button onclick="setStep(2)" class="w-full py-2.5 rounded-xl bg-white text-orange-600 font-black text-xs shadow-sm hover:bg-orange-50 transition">
-                Join Hostel Pool & Save ₹70 →
+              <button onclick="setStep(2)" class="w-full py-2.5 rounded-xl bg-white text-orange-600 font-black text-xs shadow-sm hover:bg-orange-50 transition" id="s1-pool-cta">
+                Join Hostel Pool & Save ₹87 →
               </button>
             </div>
           </div>
 
           <!-- ======================================================== -->
-          <!-- SCREEN 2: JOIN HOSTEL POOL (INSTANT GROUP SAVINGS)       -->
+          <!-- SCREEN 2: SHARED HOSTEL POOL (ADD ROOMMATES / ITEMS LIVE)-->
           <!-- ======================================================== -->
           <div id="screen-2" class="hidden fade-in p-4 space-y-3.5">
             <div class="flex items-center justify-between pb-2 border-b border-slate-200">
               <div>
                 <div class="text-sm font-black text-slate-900">Hostel Block B Pool</div>
-                <div class="text-[11px] text-slate-500">Behrouz Biryani • 3 Students Combined</div>
+                <div class="text-[11px] text-slate-500" id="s2-subtitle">Behrouz Biryani • 3 Students Combined</div>
               </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">₹0 Delivery ✓</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700" id="s2-del-badge">₹0 Delivery ✓</span>
             </div>
 
-            <!-- Unlocked Savings Bar -->
+            <!-- Live Tier Progress Bar -->
             <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 space-y-1.5">
               <div class="flex justify-between text-xs font-extrabold text-emerald-800">
-                <span>🎉 ₹120 OFF (CAMPUS120) Unlocked!</span>
-                <span>₹540 / ₹499</span>
+                <span id="s2-tier-title">🎉 ₹100 OFF (CAMPUS100) Unlocked!</span>
+                <span id="s2-pool-food">₹540</span>
               </div>
               <div class="w-full h-2 bg-emerald-200 rounded-full overflow-hidden">
-                <div class="w-full h-full bg-emerald-500 rounded-full"></div>
+                <div id="s2-tier-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 83%"></div>
               </div>
-              <div class="text-[10px] font-semibold text-emerald-700">Swiggy MCP automatically synced the group basket & applied the highest coupon.</div>
+              <div class="text-[10px] font-semibold text-emerald-700" id="s2-tier-hint">
+                Add ₹110 more (or a 4th roommate) to unlock HOSTEL150 (₹150 OFF)!
+              </div>
             </div>
 
-            <!-- Who Is In This Pool -->
+            <!-- Shared Basket List (Live!) -->
             <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2.5">
-              <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">3 Neighbors • 1 Shared Cart</div>
-
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                  <span class="nonveg"></span>
-                  <div>
-                    <div class="text-[10px] font-black text-orange-600">YOU (ROOM 304)</div>
-                    <div class="text-xs font-bold text-slate-900">Chicken Dum Biryani Mini</div>
-                  </div>
-                </div>
-                <span class="text-xs font-extrabold text-slate-900">₹180</span>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider" id="s2-basket-hdr">3 Neighbors • 1 Shared Cart</span>
+                <button onclick="toggleFourthRoommate()" id="btn-toggle-kabir" class="text-[11px] font-extrabold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition">
+                  + Add 4th Friend
+                </button>
               </div>
-
-              <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
-                <div class="flex items-center gap-2">
-                  <span class="veg"></span>
-                  <div>
-                    <div class="text-[10px] font-black text-blue-600">AARAV (ROOM 305)</div>
-                    <div class="text-xs font-bold text-slate-900">Paneer Subz Biryani Mini</div>
-                  </div>
-                </div>
-                <span class="text-xs font-extrabold text-slate-900">₹190</span>
-              </div>
-
-              <div class="flex items-center justify-between py-1.5">
-                <div class="flex items-center gap-2">
-                  <span class="veg"></span>
-                  <div>
-                    <div class="text-[10px] font-black text-emerald-600">RIYA (ROOM 212)</div>
-                    <div class="text-xs font-bold text-slate-900">Subz-E-Biryani Mini</div>
-                  </div>
-                </div>
-                <span class="text-xs font-extrabold text-slate-900">₹170</span>
-              </div>
+              <div id="s2-members-list" class="space-y-2"></div>
             </div>
 
-            <!-- Before vs After Highlight -->
-            <div class="rounded-2xl bg-slate-900 text-white p-3.5 flex items-center justify-between">
+            <!-- Live Quick Add-On inside Pool -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between gap-2">
               <div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Your Price Dropped</div>
-                <div class="flex items-baseline gap-2 mt-0.5">
-                  <span class="text-sm text-slate-400 line-through font-bold">₹238</span>
-                  <span class="text-xl font-black text-emerald-400">₹168</span>
-                </div>
+                <div class="text-[11px] font-extrabold text-slate-800">Want to tweak your own items?</div>
+                <div class="text-[10px] text-slate-500">Every change updates the pool & split live</div>
               </div>
-              <div class="text-right">
-                <span class="inline-block px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-black">You Save ₹70!</span>
-              </div>
+              <button onclick="setStep(1)" class="px-2.5 py-1.5 rounded-lg bg-orange-50 text-swiggy text-[11px] font-extrabold border border-orange-200">Edit Items</button>
             </div>
 
             <button onclick="setStep(3)" class="w-full py-3 rounded-xl bg-swiggy hover:bg-swiggyDark text-white font-black text-xs shadow-md transition">
@@ -236,76 +213,31 @@
           </div>
 
           <!-- ======================================================== -->
-          <!-- SCREEN 3: 1-TAP AUTO-UPI SPLIT (ZERO AWKWARD MATH)       -->
+          <!-- SCREEN 3: LIVE 1-TAP AUTO-UPI SPLIT                      -->
           <!-- ======================================================== -->
           <div id="screen-3" class="hidden fade-in p-4 space-y-3.5">
             <div class="flex items-center justify-between pb-2 border-b border-slate-200">
               <div>
                 <div class="text-sm font-black text-slate-900">1-Tap Auto-UPI Split</div>
-                <div class="text-[11px] text-slate-500">Everyone pays their own share directly</div>
+                <div class="text-[11px] text-slate-500">Exact pro-rata math • Zero chasing friends</div>
               </div>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">No Chasing Friends</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700" id="s3-pool-total-pill">Pool Total: ₹527</span>
             </div>
 
-            <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3 text-[11px] text-indigo-900 font-medium">
-              Swiggy automatically splits the <strong>₹120 coupon</strong>, GST, and ₹0 delivery fairly based on what each student ordered.
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3 text-[11px] text-indigo-900 font-medium" id="s3-math-explain">
+              Swiggy splits the <strong>₹100 coupon</strong> proportionally by food order, divides the <strong>₹18 platform fee</strong> equally (₹6 each), and sets delivery to <strong>₹0</strong>.
             </div>
 
-            <!-- Individual UPI Payment Rows -->
-            <div class="space-y-2.5">
-              <!-- Aarav Already Paid -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between">
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-black">BAG #1</span>
-                    <span class="text-xs font-extrabold text-slate-900">Aarav (Room 305)</span>
-                  </div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">₹190 meal − ₹42 coupon share + GST</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-xs font-black text-slate-900">₹177</div>
-                  <div class="text-[10px] font-bold text-emerald-600">Paid via UPI ✓</div>
-                </div>
-              </div>
+            <!-- Live Per-Student UPI Breakdown -->
+            <div id="s3-upi-list" class="space-y-2.5"></div>
 
-              <!-- Riya Already Paid -->
-              <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between">
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-black">BAG #2</span>
-                    <span class="text-xs font-extrabold text-slate-900">Riya (Room 212)</span>
-                  </div>
-                  <div class="text-[10px] text-slate-500 mt-0.5">₹170 meal − ₹38 coupon share + GST</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-xs font-black text-slate-900">₹158</div>
-                  <div class="text-[10px] font-bold text-emerald-600">Paid via UPI ✓</div>
-                </div>
-              </div>
-
-              <!-- You -->
-              <div class="bg-orange-50/70 rounded-2xl border-2 border-swiggy p-3 flex items-center justify-between">
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="px-1.5 py-0.5 rounded bg-orange-200 text-orange-800 text-[9px] font-black">BAG #3</span>
-                    <span class="text-xs font-black text-slate-900">You (Room 304)</span>
-                  </div>
-                  <div class="text-[10px] text-slate-600 mt-0.5">₹180 meal − ₹40 coupon share + GST</div>
-                </div>
-                <div class="text-right">
-                  <div class="text-sm font-black text-swiggy">₹168</div>
-                  <div class="text-[10px] font-bold text-emerald-600">Saved ₹70 vs solo</div>
-                </div>
-              </div>
-            </div>
-
-            <button onclick="setStep(4)" class="w-full py-3.5 rounded-xl bg-[#1BA672] hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-500/25 transition">
-              Pay Your Share (₹168 via UPI) & Confirm →
+            <button onclick="setStep(4)" id="s3-pay-cta" class="w-full py-3.5 rounded-xl bg-[#1BA672] hover:bg-emerald-600 text-white font-black text-xs shadow-lg shadow-emerald-500/25 transition">
+              Pay Your Share (₹176 via UPI) & Confirm →
             </button>
           </div>
 
           <!-- ======================================================== -->
-          <!-- SCREEN 4: 1 RIDER, 3 COLOR-CODED BAGS, 1 GATE DROP       -->
+          <!-- SCREEN 4: 1 RIDER, COLOR-CODED BAGS & SWIGGY P&L         -->
           <!-- ======================================================== -->
           <div id="screen-4" class="hidden fade-in">
             <div class="bg-[#1BA672] text-white p-4 space-y-1.5">
@@ -313,49 +245,39 @@
                 <span class="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">✓ Pool Confirmed</span>
                 <span class="text-xs font-black bg-black/20 px-2.5 py-0.5 rounded-lg">Gate OTP: 4829</span>
               </div>
-              <div class="text-base font-black leading-snug">1 Rider Delivering All 3 Bags to Hostel Block B Gate</div>
-              <div class="text-[11px] text-emerald-100">Single 3-minute handoff • Arriving in 25 mins</div>
+              <div class="text-base font-black leading-snug" id="s4-banner-title">1 Rider Delivering All 3 Bags to Hostel Block B Gate</div>
+              <div class="text-[11px] text-emerald-100">Single 3-minute gate handoff • Arriving in 25 mins</div>
             </div>
 
             <div class="p-4 space-y-3.5">
-              <!-- Color-Coded Bags -->
+              <!-- Live Bag Tags -->
               <div class="bg-white rounded-2xl border border-slate-200 p-3.5 space-y-2">
                 <div class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">Pre-Labeled Hostel Bags (Zero Mix-Ups)</div>
-                <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-extrabold">
-                  <div class="p-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800">
-                    <div>BAG #1</div>
-                    <div class="font-normal text-blue-600 mt-0.5">Aarav • 305</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-                    <div>BAG #2</div>
-                    <div class="font-normal text-emerald-600 mt-0.5">Riya • 212</div>
-                  </div>
-                  <div class="p-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-800">
-                    <div>BAG #3</div>
-                    <div class="font-normal text-orange-600 mt-0.5">You • 304</div>
-                  </div>
-                </div>
+                <div id="s4-bags-grid" class="grid grid-cols-3 gap-2 text-center text-[10px] font-extrabold"></div>
               </div>
 
-              <!-- Swiggy Ecosystem Win Box -->
+              <!-- Live Swiggy Delivery Economics Box -->
               <div class="rounded-2xl bg-slate-900 text-white p-3.5 space-y-2.5">
-                <div class="text-[10px] font-black uppercase tracking-wider text-orange-400">Why Swiggy Wins On This Exact Order</div>
+                <div class="text-[10px] font-black uppercase tracking-wider text-orange-400">Live Swiggy Unit Economics On This Pool</div>
                 <div class="grid grid-cols-2 gap-2 text-xs">
                   <div class="rounded-xl bg-white/10 p-2.5">
-                    <div class="text-[10px] text-slate-400">Before (3 Solo Orders)</div>
-                    <div class="font-black text-red-300 mt-0.5">3 Riders</div>
-                    <div class="text-[10px] text-slate-300">₹144 delivery cost</div>
+                    <div class="text-[10px] text-slate-400" id="s4-solo-riders-lbl">Before (3 Solo Orders)</div>
+                    <div class="font-black text-red-300 mt-0.5" id="s4-solo-riders-val">3 Riders</div>
+                    <div class="text-[10px] text-slate-300" id="s4-solo-cost-val">₹135 rider payout</div>
                   </div>
                   <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-2.5">
                     <div class="text-[10px] text-emerald-200">With Hostel Pool</div>
-                    <div class="font-black text-white mt-0.5">1 Rider (-62% cost)</div>
-                    <div class="text-[10px] text-emerald-300">₹55 delivery cost</div>
+                    <div class="font-black text-white mt-0.5" id="s4-pool-riders-val">1 Rider (-58% cost)</div>
+                    <div class="text-[10px] text-emerald-300" id="s4-pool-cost-val">₹57 batched payout</div>
                   </div>
+                </div>
+                <div class="text-[11px] text-emerald-300 font-semibold pt-1 border-t border-white/10" id="s4-swiggy-saved-line">
+                  Swiggy saves ₹78 in last-mile cost + lifts order AOV to ₹540!
                 </div>
               </div>
 
               <button onclick="setStep(1)" class="w-full py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-xs transition">
-                ↺ Replay Demo From Start
+                ↺ Back to Step 1 (Test Different Items)
               </button>
             </div>
           </div>
@@ -370,49 +292,87 @@
     </div>
 
     <!-- ============================================================== -->
-    <!-- RIGHT: SIMPLE PLAIN-ENGLISH STORY CARD (7 cols)                -->
+    <!-- RIGHT: ALWAYS-LIVE BEFORE vs AFTER + STORY CARD (7 cols)       -->
     <!-- ============================================================== -->
-    <div class="lg:col-span-7 space-y-5">
-      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm space-y-5">
-        <div class="flex items-center justify-between">
-          <span id="story-badge" class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-red-50 text-red-600">Step 1 of 4 • The Student Problem</span>
-          <span class="text-xs font-semibold text-slate-400">Click inside phone or press Next</span>
+    <div class="lg:col-span-7 space-y-4">
+
+      <!-- ALWAYS-LIVE BEFORE vs AFTER TRACKER (UPDATES ON EVERY CLICK!) -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h2 class="text-xs font-black uppercase tracking-wider text-slate-800">Live Before vs. After (Your Share)</h2>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-400">Try adding/removing dishes on the phone!</span>
         </div>
 
-        <h1 id="story-title" class="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">
+        <div class="grid grid-cols-3 gap-3">
+          <!-- BEFORE -->
+          <div class="rounded-2xl bg-red-50/70 border border-red-200 p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-red-600">Before (Solo)</div>
+            <div id="live-before-price" class="text-2xl font-black text-red-700 mt-1">₹263</div>
+            <div id="live-before-sub" class="text-[11px] text-red-600/80 mt-0.5">₹40 del + ₹18 fee + GST</div>
+          </div>
+
+          <!-- AFTER -->
+          <div class="rounded-2xl bg-emerald-50/80 border-2 border-emerald-400 p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">After (Hostel Pool)</div>
+            <div id="live-after-price" class="text-2xl font-black text-emerald-700 mt-1">₹176</div>
+            <div id="live-after-sub" class="text-[11px] text-emerald-700/85 mt-0.5">₹0 del • ₹6 fee • -₹33 off</div>
+          </div>
+
+          <!-- SAVINGS -->
+          <div class="rounded-2xl bg-slate-900 text-white p-3.5 flex flex-col justify-between">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">You Save Live</div>
+            <div id="live-save-price" class="text-2xl font-black text-emerald-400 mt-1">₹87</div>
+            <div id="live-save-pct" class="text-[11px] text-slate-300 mt-0.5">33% cheaper</div>
+          </div>
+        </div>
+
+        <!-- Quick Live Controls so Judge can test right from here too -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-slate-500">Quick test:</span>
+            <button onclick="quickAddAddon('gulab')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-100 hover:text-swiggy font-bold text-slate-700 transition">+ Gulab Jamun (₹69)</button>
+            <button onclick="quickAddAddon('coffee')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-100 hover:text-swiggy font-bold text-slate-700 transition">+ Cold Coffee (₹89)</button>
+            <button onclick="toggleFourthRoommate()" id="quick-roommate-btn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 font-bold text-indigo-700 transition">+ 4th Roommate</button>
+          </div>
+          <button onclick="resetCartToDefault()" class="text-slate-400 hover:text-slate-700 font-bold">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- SIMPLE PLAIN-ENGLISH STORY CARD -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="story-badge" class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-red-50 text-red-600">Step 1 of 4 • The Student Problem</span>
+          <span class="text-xs font-semibold text-slate-400" id="story-pool-meta">3 Students • Pool ₹540</span>
+        </div>
+
+        <h1 id="story-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
           Solo ordering on Swiggy feels too expensive for college students.
         </h1>
 
-        <p id="story-desc" class="text-sm sm:text-base text-slate-600 leading-relaxed">
-          At 11 PM, a student wants a ₹180 biryani. Once ₹39 delivery, platform fees, and GST are added, checkout jumps to <strong>₹238</strong> — so they close the app. Right on checkout, Swiggy shows an open <strong>Hostel Block B Pool</strong> where 2 neighbors are already ordering.
-        </p>
+        <p id="story-desc" class="text-sm text-slate-600 leading-relaxed"></p>
 
-        <!-- 2 Simple Takeaway Boxes -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-          <div class="rounded-2xl bg-orange-50/70 border border-orange-100 p-4">
-            <div class="text-xs font-black text-swiggy uppercase tracking-wider">🎓 Student Impact</div>
-            <p id="story-student" class="text-xs sm:text-sm text-slate-700 font-medium mt-1.5">
-              Drops checkout from ₹238 to ₹168 — saving ₹70 without texting anyone on WhatsApp.
-            </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-orange-50/70 border border-orange-100 p-3.5">
+            <div class="text-[11px] font-black text-swiggy uppercase tracking-wider">🎓 Student Impact</div>
+            <p id="story-student" class="text-xs text-slate-700 font-medium mt-1 leading-relaxed"></p>
           </div>
-          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-4">
-            <div class="text-xs font-black text-emerald-700 uppercase tracking-wider">🚀 Swiggy Impact</div>
-            <p id="story-swiggy" class="text-xs sm:text-sm text-slate-700 font-medium mt-1.5">
-              Converts abandoned late-night carts into profitable 3x-AOV pooled orders.
-            </p>
+          <div class="rounded-2xl bg-emerald-50/70 border border-emerald-100 p-3.5">
+            <div class="text-[11px] font-black text-emerald-700 uppercase tracking-wider">🚀 Swiggy Impact</div>
+            <p id="story-swiggy" class="text-xs text-slate-700 font-medium mt-1 leading-relaxed"></p>
           </div>
         </div>
 
         <!-- Simple 1-Line Swiggy MCP Strip -->
-        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 flex items-center justify-between gap-3">
-          <div class="text-xs text-slate-600">
-            <span class="font-extrabold text-slate-900">⚡ Swiggy MCP behind this step:</span>
-            <span id="story-mcp" class="ml-1">Detects nearby open restaurant & active hostel drop window (<code class="text-swiggy font-bold">search_restaurants</code>)</span>
-          </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600">
+          <span class="font-extrabold text-slate-900">⚡ Swiggy MCP behind this step:</span>
+          <span id="story-mcp" class="ml-1"></span>
         </div>
 
-        <!-- Big Easy Next / Back Buttons -->
-        <div class="flex items-center justify-between pt-2">
+        <!-- Navigation Buttons -->
+        <div class="flex items-center justify-between pt-1">
           <button id="btn-back" onclick="prevStep()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition invisible">
             ← Back
           </button>
@@ -421,69 +381,353 @@
           </button>
         </div>
       </div>
-    </div>
 
+    </div>
   </main>
 
   <script>
-    const STEPS = {
-      1: {
-        badge: 'Step 1 of 4 • The Student Problem',
-        badgeClass: 'bg-red-50 text-red-600',
-        title: 'Solo ordering on Swiggy feels too expensive for college students.',
-        desc: 'At 11 PM, a student wants a ₹180 biryani. Once ₹39 delivery, platform fees, and GST are added, checkout jumps to <strong>₹238</strong> — so they close the app. Right on checkout, Swiggy shows an open <strong>Hostel Block B Pool</strong> where 2 neighbors are already ordering.',
-        student: 'Sees an instant way to drop checkout from ₹238 to ₹168 without messaging friends on WhatsApp.',
-        swiggy: 'Saves a high-intent student order that would otherwise be abandoned at checkout.',
-        mcp: 'Finds open restaurant & active hostel pool (<code class="text-swiggy font-bold">get_addresses</code> + <code class="text-swiggy font-bold">search_restaurants</code>)',
-        next: 'Next: Join Hostel Pool →'
+    // =====================================================================
+    // REALISTIC 2026 SWIGGY MENU & ROOMMATE DATA
+    // =====================================================================
+    const MENU_CATALOG = [
+      { id: 'chicken_biryani', name: 'Chicken Dum Biryani Mini', price: 180, pack: 15, veg: false },
+      { id: 'paneer_roll', name: 'Double Paneer Tikka Roll', price: 150, pack: 12, veg: true },
+      { id: 'veg_biryani', name: 'Veg Hyderabadi Biryani', price: 170, pack: 15, veg: true },
+      { id: 'gulab', name: 'Gulab Jamun (2 Pcs)', price: 69, pack: 8, veg: true },
+      { id: 'coffee', name: 'Cold Coffee (300ml)', price: 89, pack: 8, veg: true }
+    ];
+
+    const ROOMMATES = [
+      { id: 'aarav', name: 'Aarav', room: 'Room 305', dish: 'Paneer Subz Biryani Mini', food: 190, pack: 15, veg: true, color: 'bg-blue-100 text-blue-700', bagBg: 'bg-blue-50 border-blue-200 text-blue-800', active: true },
+      { id: 'riya', name: 'Riya', room: 'Room 212', dish: 'Subz-E-Biryani Mini', food: 170, pack: 15, veg: true, color: 'bg-emerald-100 text-emerald-700', bagBg: 'bg-emerald-50 border-emerald-200 text-emerald-800', active: true },
+      { id: 'kabir', name: 'Kabir', room: 'Room 401', dish: 'Lazeez Bhuna Murgh Biryani', food: 210, pack: 15, veg: false, color: 'bg-purple-100 text-purple-700', bagBg: 'bg-purple-50 border-purple-200 text-purple-800', active: false }
+    ];
+
+    // User's live cart quantities (starts with 1x Chicken Dum Biryani Mini)
+    const state = {
+      step: 1,
+      qty: {
+        chicken_biryani: 1,
+        paneer_roll: 0,
+        veg_biryani: 0,
+        gulab: 0,
+        coffee: 0
       },
-      2: {
-        badge: 'Step 2 of 4 • Join Hostel Pool',
-        badgeClass: 'bg-orange-50 text-swiggy',
-        title: '3 neighbors combine into 1 basket — unlocking ₹0 delivery & ₹120 OFF.',
-        desc: 'With one tap, your ₹180 dish joins Aarav’s (₹190) and Riya’s (₹170) dishes from the exact same restaurant. Together the basket hits <strong>₹540</strong>, automatically crossing Swiggy’s free-delivery and high-coupon thresholds.',
-        student: 'Your personal total immediately drops from ₹238 to ₹168 — a 29% savings in one click.',
-        swiggy: 'Average Order Value jumps 3x (₹540 vs ₹180) on a single consolidated restaurant ticket.',
-        mcp: 'Merges all 3 dishes into one cart & fetches top offer (<code class="text-swiggy font-bold">update_food_cart</code> + <code class="text-swiggy font-bold">fetch_food_coupons</code>)',
-        next: 'Next: See Auto-UPI Split →'
-      },
-      3: {
-        badge: 'Step 3 of 4 • Auto-UPI Split',
-        badgeClass: 'bg-indigo-50 text-indigo-700',
-        title: 'Zero WhatsApp math. Every student pays their exact share via UPI.',
-        desc: 'Today, group ordering fails because one friend gets stuck paying the full bill and awkwardly chasing roommates for ₹12 GST or coupon splits. Swiggy splits the bill, GST, and ₹120 discount fairly — everyone pays their own exact amount.',
-        student: 'Zero social friction — pay ₹168 in one tap while Aarav and Riya pay their shares directly.',
-        swiggy: 'Removes the #1 friction blocking students from placing repeat group orders every week.',
-        mcp: 'Applies <code class="text-swiggy font-bold">apply_food_coupon</code> (CAMPUS120) and allocates discount pro-rata across each student',
-        next: 'Next: Confirm & See 1-Rider Drop →'
-      },
-      4: {
-        badge: 'Step 4 of 4 • 1 Rider, 1 Gate Drop',
-        badgeClass: 'bg-emerald-50 text-emerald-700',
-        title: '1 Swiggy Rider. 3 Color-Coded Bags. 62% lower delivery cost.',
-        desc: 'Instead of 3 different Swiggy riders waiting 15 minutes at the same hostel gate, the restaurant packs 3 color-coded bags inside one parcel. One rider completes a single 3-minute gate handoff using one OTP.',
-        student: 'Grab your labeled Bag #3 at the gate — hot food, zero mix-ups, ₹70 saved.',
-        swiggy: 'Cuts last-mile delivery cost from ₹144 (3 trips) to ₹55 (1 batched trip) — boosting contribution margin & rider earnings.',
-        mcp: 'Confirms single batched hostel order (<code class="text-swiggy font-bold">place_food_order</code>) with sub-bag KDS labels',
-        next: '↺ Replay Demo From Step 1'
-      }
+      timerSec: 700
     };
 
-    let currentStep = 1;
+    // =====================================================================
+    // REALISTIC 2026 SWIGGY INDIA CALCULATION ENGINE
+    // - Food & Packaging GST: 5% on (Food - Coupon + Packaging)
+    // - Swiggy Platform Fee (2026): ₹18 incl. 18% GST (₹17.58 actual rounded)
+    // - Delivery Fee (incl. 5% GST from Nov 1, 2026): ₹40 (<₹199), ₹34 (>=₹199), ₹0 (Pooled >=₹399)
+    // - Realistic Coupons:
+    //     < ₹249  -> ₹0
+    //     ₹249+   -> TRYNEW (10% off up to ₹40)
+    //     ₹449+   -> CAMPUS100 (Flat ₹100 OFF)
+    //     ₹650+   -> HOSTEL150 (Flat ₹150 OFF)
+    // =====================================================================
+    function getBestCoupon(foodTotal) {
+      if (foodTotal >= 650) return { code: 'HOSTEL150', discount: 150, label: 'Flat ₹150 OFF (₹650+ pool)' };
+      if (foodTotal >= 449) return { code: 'CAMPUS100', discount: 100, label: 'Flat ₹100 OFF (₹449+ pool)' };
+      if (foodTotal >= 249) {
+        const d = Math.min(40, Math.round(foodTotal * 0.10));
+        return { code: 'TRYNEW', discount: d, label: `10% OFF up to ₹40` };
+      }
+      return { code: null, discount: 0, label: 'Add ₹' + Math.max(0, 249 - foodTotal) + ' for coupon' };
+    }
 
-    function setStep(step) {
-      currentStep = step;
-      [1, 2, 3, 4].forEach(i => {
-        document.getElementById(`screen-${i}`).classList.toggle('hidden', i !== step);
-        const nav = document.getElementById(`nav-${i}`);
-        if (nav) {
-          nav.className = i === step
-            ? 'px-3 py-1.5 rounded-full bg-orange-100 text-swiggy'
-            : (i < step ? 'px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700' : 'px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100');
+    function calculateAll() {
+      // 1. Your selected items
+      let youFood = 0;
+      let youPack = 0;
+      let youCount = 0;
+      const youDishes = [];
+      for (const item of MENU_CATALOG) {
+        const q = state.qty[item.id] || 0;
+        if (q > 0) {
+          youFood += item.price * q;
+          youPack += item.pack * q;
+          youCount += q;
+          youDishes.push(`${q}x ${item.name}`);
         }
+      }
+
+      // 2. SOLO ORDER (BEFORE)
+      const soloCoupon = getBestCoupon(youFood);
+      const soloDelivery = youFood === 0 ? 0 : (youFood < 199 ? 40 : 34); // incl. 5% delivery GST (Nov 2026)
+      const soloPlatform = youFood === 0 ? 0 : 18; // 2026 Swiggy platform fee incl. 18% GST
+      const soloTaxable = Math.max(0, youFood - soloCoupon.discount) + youPack;
+      const soloGst = Math.round(soloTaxable * 0.05);
+      const soloTotal = youFood - soloCoupon.discount + youPack + soloDelivery + soloPlatform + soloGst;
+      const soloExtraFees = soloTotal - youFood;
+
+      // 3. HOSTEL POOL (AFTER)
+      const activeMates = ROOMMATES.filter(r => r.active);
+      const members = [
+        {
+          id: 'you', name: 'You', room: 'Room 304',
+          dish: youDishes.length ? youDishes.join(', ') : 'No dish selected',
+          food: youFood, pack: youPack, veg: false,
+          color: 'bg-orange-100 text-orange-800', bagBg: 'bg-orange-50 border-orange-200 text-orange-800',
+          isYou: true
+        },
+        ...activeMates
+      ];
+
+      const poolFood = members.reduce((s, m) => s + m.food, 0);
+      const poolPack = members.reduce((s, m) => s + m.pack, 0);
+      const poolCoupon = getBestCoupon(poolFood);
+      const poolDelivery = poolFood >= 399 ? 0 : 34; // Free delivery unlocked on pooled ₹399+ basket
+      const poolPlatform = 18; // Single order = ₹18 split equally across N students!
+      const poolTaxable = Math.max(0, poolFood - poolCoupon.discount) + poolPack;
+      const poolGst = Math.round(poolTaxable * 0.05);
+      const poolGrandTotal = poolFood - poolCoupon.discount + poolPack + poolDelivery + poolPlatform + poolGst;
+
+      // Exact pro-rata split so sum of individual UPI shares === poolGrandTotal!
+      const N = members.length;
+      let runningSum = 0;
+      const splits = members.map((m, idx) => {
+        const ratio = poolFood > 0 ? (m.food / poolFood) : (1 / N);
+        const couponShare = Math.round(poolCoupon.discount * ratio);
+        const platShare = Math.round(poolPlatform / N);
+        const delShare = Math.round(poolDelivery / N);
+        const gstShare = Math.round(Math.max(0, m.food - couponShare + m.pack) * 0.05);
+        let payable = Math.max(0, m.food - couponShare + m.pack + gstShare + delShare + platShare);
+
+        // Compute what this member would have paid solo
+        const mSoloCoupon = getBestCoupon(m.food);
+        const mSoloDel = m.food < 199 ? 40 : 34;
+        const mSoloGst = Math.round((m.food - mSoloCoupon.discount + m.pack) * 0.05);
+        const mSoloTotal = m.food > 0 ? (m.food - mSoloCoupon.discount + m.pack + mSoloDel + 18 + mSoloGst) : 0;
+
+        return {
+          ...m,
+          couponShare,
+          platShare,
+          delShare,
+          gstShare,
+          payable,
+          soloTotal: mSoloTotal,
+          saved: Math.max(0, mSoloTotal - payable)
+        };
       });
 
-      const s = STEPS[step];
+      // Reconcile 1-2 rupee rounding delta on last roommate so sum === poolGrandTotal cleanly
+      const sumShares = splits.reduce((s, x) => s + x.payable, 0);
+      const delta = poolGrandTotal - sumShares;
+      if (splits.length > 1 && Math.abs(delta) <= 5) {
+        splits[splits.length - 1].payable += delta;
+        splits[splits.length - 1].saved = Math.max(0, splits[splits.length - 1].soloTotal - splits[splits.length - 1].payable);
+      }
+
+      const youSplit = splits[0];
+      const youSaved = Math.max(0, soloTotal - youSplit.payable);
+      const youSavedPct = soloTotal > 0 ? Math.round((youSaved / soloTotal) * 100) : 0;
+
+      // 4. Realistic Swiggy Last-Mile Unit Economics
+      const soloRiderPayoutEach = 45; // ₹45 avg late-night rider payout per solo campus trip
+      const soloRidersTotalCost = N * soloRiderPayoutEach;
+      const batchedRiderCost = 45 + (N - 1) * 6; // ₹45 base + ₹6 extra bag handoff bonus
+      const swiggyDeliverySaved = soloRidersTotalCost - batchedRiderCost;
+      const swiggyDeliverySavedPct = Math.round((swiggyDeliverySaved / soloRidersTotalCost) * 100);
+
+      return {
+        youFood, youPack, youCount,
+        soloCoupon, soloDelivery, soloPlatform, soloGst, soloTotal, soloExtraFees,
+        members, N, poolFood, poolPack, poolCoupon, poolDelivery, poolPlatform, poolGst, poolGrandTotal,
+        splits, youSplit, youSaved, youSavedPct,
+        soloRidersTotalCost, batchedRiderCost, swiggyDeliverySaved, swiggyDeliverySavedPct
+      };
+    }
+
+    // =====================================================================
+    // RENDER EVERYTHING LIVE ON EVERY INTERACTION
+    // =====================================================================
+    function renderAll() {
+      const c = calculateAll();
+
+      // --- 1. SCREEN 1 MENU PICKER ---
+      document.getElementById('s1-item-count').textContent = `${c.youCount} item${c.youCount === 1 ? '' : 's'} selected`;
+      document.getElementById('s1-menu-picker').innerHTML = MENU_CATALOG.map(item => {
+        const q = state.qty[item.id] || 0;
+        return `
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100 last:border-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="${item.veg ? 'veg' : 'nonveg'}"></span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${item.name}</div>
+                <div class="text-[10px] text-slate-500">₹${item.price} <span class="text-slate-400">• ₹${item.pack} pack</span></div>
+              </div>
+            </div>
+            ${q === 0 ? `
+              <button onclick="changeQty('${item.id}', 1)" class="shrink-0 px-3 py-1 rounded-lg bg-white border border-slate-300 hover:border-swiggy text-swiggy font-black text-[11px] transition">+ ADD</button>
+            ` : `
+              <div class="shrink-0 flex items-center gap-2 bg-orange-50 border border-orange-200 rounded-lg px-2 py-0.5 text-xs font-black text-swiggy">
+                <button onclick="changeQty('${item.id}', -1)" class="px-1 hover:text-orange-800">−</button>
+                <span>${q}</span>
+                <button onclick="changeQty('${item.id}', 1)" class="px-1 hover:text-orange-800">+</button>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      // --- 2. SCREEN 1 SOLO BILL ---
+      document.getElementById('s1-food').textContent = `₹${c.youFood}`;
+      document.getElementById('s1-coupon-label').textContent = c.soloCoupon.code ? `Solo Coupon (${c.soloCoupon.code})` : 'Solo Coupon (Min ₹249)';
+      document.getElementById('s1-coupon').textContent = c.soloCoupon.discount > 0 ? `- ₹${c.soloCoupon.discount}` : '₹0';
+      document.getElementById('s1-pack').textContent = `+ ₹${c.youPack}`;
+      document.getElementById('s1-del-label').textContent = c.youFood < 199 ? 'Delivery Fee (<₹199, incl. 5% GST)' : 'Delivery Fee (Non-One, incl. 5% GST)';
+      document.getElementById('s1-del').textContent = `+ ₹${c.soloDelivery}`;
+      document.getElementById('s1-plat').textContent = `+ ₹${c.soloPlatform}`;
+      document.getElementById('s1-gst').textContent = `+ ₹${c.soloGst}`;
+      document.getElementById('s1-total').textContent = `₹${c.soloTotal}`;
+
+      const extraPct = c.youFood > 0 ? Math.round((c.soloExtraFees / c.youFood) * 100) : 0;
+      document.getElementById('s1-pain-note').textContent = c.youFood > 0
+        ? `😣 ₹${c.soloExtraFees} in extra fees/taxes (+${extraPct}% on ₹${c.youFood} food) — students close the app here.`
+        : 'Add at least 1 dish above to see the live Solo vs. Hostel Pool math.';
+
+      const mateCount = c.N - 1;
+      document.getElementById('s1-pool-pitch').textContent = `${mateCount} neighbors in Hostel Block B are ordering from Behrouz right now!`;
+      document.getElementById('s1-pool-sub').innerHTML = `Combine to unlock <strong>₹0 delivery + ₹${c.poolCoupon.discount} OFF (${c.poolCoupon.code || 'POOL'})</strong> and pay only <strong>₹${c.youSplit.payable}</strong>.`;
+      document.getElementById('s1-pool-cta').textContent = `Join Hostel Pool & Save ₹${c.youSaved} →`;
+
+      // --- 3. SCREEN 2 SHARED POOL ---
+      document.getElementById('s2-subtitle').textContent = `Behrouz Biryani • ${c.N} Students Combined`;
+      document.getElementById('s2-basket-hdr').textContent = `${c.N} Neighbors • 1 Shared Cart`;
+      document.getElementById('s2-pool-food').textContent = `₹${c.poolFood}`;
+      document.getElementById('s2-del-badge').textContent = c.poolDelivery === 0 ? '₹0 Delivery ✓' : `₹${c.poolDelivery} Split`;
+
+      const pctBar = Math.min(100, Math.round((c.poolFood / 650) * 100));
+      document.getElementById('s2-tier-bar').style.width = `${pctBar}%`;
+      if (c.poolFood >= 650) {
+        document.getElementById('s2-tier-title').textContent = `🔥 MAX TIER: ₹150 OFF (HOSTEL150) Unlocked!`;
+        document.getElementById('s2-tier-hint').textContent = `Maximum hostel coupon + ₹0 delivery active on ₹${c.poolFood} basket.`;
+      } else if (c.poolFood >= 449) {
+        document.getElementById('s2-tier-title').textContent = `🎉 ₹100 OFF (CAMPUS100) Unlocked!`;
+        document.getElementById('s2-tier-hint').textContent = `Add ₹${650 - c.poolFood} more (or tap + 4th Friend) to unlock ₹150 OFF!`;
+      } else {
+        document.getElementById('s2-tier-title').textContent = `Add ₹${449 - c.poolFood} to unlock ₹100 OFF!`;
+        document.getElementById('s2-tier-hint').textContent = `Free delivery unlocks at ₹399; CAMPUS100 unlocks at ₹449.`;
+      }
+
+      const kabirActive = ROOMMATES[2].active;
+      const kabirBtnText = kabirActive ? '− Remove Kabir' : '+ Add 4th Friend (Kabir)';
+      document.getElementById('btn-toggle-kabir').textContent = kabirBtnText;
+      document.getElementById('quick-roommate-btn').textContent = kabirActive ? '− Remove 4th Friend' : '+ 4th Roommate (+₹210)';
+
+      document.getElementById('s2-members-list').innerHTML = c.members.map(m => `
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="${m.veg ? 'veg' : 'nonveg'}"></span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-black uppercase ${m.isYou ? 'text-swiggy' : 'text-slate-600'}">${m.name} (${m.room})</div>
+              <div class="text-xs font-bold text-slate-900 truncate">${m.dish}</div>
+            </div>
+          </div>
+          <span class="text-xs font-extrabold text-slate-900 shrink-0">₹${m.food}</span>
+        </div>
+      `).join('');
+
+      // --- 4. SCREEN 3 AUTO-UPI SPLIT ---
+      document.getElementById('s3-pool-total-pill').textContent = `Pool Total: ₹${c.poolGrandTotal}`;
+      document.getElementById('s3-math-explain').innerHTML = `Swiggy splits the <strong>₹${c.poolCoupon.discount} coupon</strong> proportionally, divides the <strong>₹18 platform fee</strong> across ${c.N} students (₹${Math.round(18 / c.N)} each), and charges <strong>₹${c.poolDelivery} delivery</strong>.`;
+
+      document.getElementById('s3-upi-list').innerHTML = c.splits.map((m, idx) => `
+        <div class="${m.isYou ? 'bg-orange-50/70 border-2 border-swiggy' : 'bg-white border border-slate-200'} rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded ${m.color} text-[9px] font-black">BAG #${idx + 1}</span>
+              <span class="text-xs font-extrabold text-slate-900">${m.name} (${m.room})</span>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5">₹${m.food} − ₹${m.couponShare} off + ₹${m.pack} pack + ₹${m.gstShare} GST + ₹${m.platShare} fee</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-black ${m.isYou ? 'text-swiggy' : 'text-slate-900'}">₹${m.payable}</div>
+            <div class="text-[10px] font-bold text-emerald-600">${m.isYou ? `Saved ₹${m.saved} vs solo` : 'Paid via UPI ✓'}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('s3-pay-cta').textContent = `Pay Your Share (₹${c.youSplit.payable} via UPI) & Confirm →`;
+
+      // --- 5. SCREEN 4 1-RIDER DROP ---
+      document.getElementById('s4-banner-title').textContent = `1 Rider Delivering All ${c.N} Bags to Hostel Block B Gate`;
+      document.getElementById('s4-bags-grid').className = `grid ${c.N === 4 ? 'grid-cols-2' : 'grid-cols-3'} gap-2 text-center text-[10px] font-extrabold`;
+      document.getElementById('s4-bags-grid').innerHTML = c.splits.map((m, idx) => `
+        <div class="p-2 rounded-xl border ${m.bagBg}">
+          <div>BAG #${idx + 1}</div>
+          <div class="font-normal opacity-80 mt-0.5">${m.name} • ${m.room.replace('Room ', '')}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('s4-solo-riders-lbl').textContent = `Before (${c.N} Solo Orders)`;
+      document.getElementById('s4-solo-riders-val').textContent = `${c.N} Riders`;
+      document.getElementById('s4-solo-cost-val').textContent = `₹${c.soloRidersTotalCost} rider payout`;
+      document.getElementById('s4-pool-riders-val').textContent = `1 Rider (-${c.swiggyDeliverySavedPct}% cost)`;
+      document.getElementById('s4-pool-cost-val').textContent = `₹${c.batchedRiderCost} batched payout`;
+      document.getElementById('s4-swiggy-saved-line').textContent = `Swiggy saves ₹${c.swiggyDeliverySaved} on delivery cost + lifts order AOV to ₹${c.poolFood}!`;
+
+      // --- 6. ALWAYS-LIVE BEFORE vs AFTER CARD (RIGHT SIDE) ---
+      document.getElementById('live-before-price').textContent = `₹${c.soloTotal}`;
+      document.getElementById('live-before-sub').textContent = `₹${c.soloDelivery} del + ₹${c.soloPlatform} fee + ₹${c.soloGst} GST`;
+      document.getElementById('live-after-price').textContent = `₹${c.youSplit.payable}`;
+      document.getElementById('live-after-sub').textContent = `₹${c.youSplit.delShare} del • ₹${c.youSplit.platShare} fee • -₹${c.youSplit.couponShare} off`;
+      document.getElementById('live-save-price').textContent = `₹${c.youSaved}`;
+      document.getElementById('live-save-pct').textContent = `${c.youSavedPct}% cheaper`;
+
+      // --- 7. DYNAMIC STORY CARD COPY (STAYS IN SYNC WITH LIVE NUMBERS!) ---
+      document.getElementById('story-pool-meta').textContent = `${c.N} Students • Pool ₹${c.poolFood}`;
+      updateStoryCopy(c);
+    }
+
+    function updateStoryCopy(c) {
+      const configs = {
+        1: {
+          badge: 'Step 1 of 4 • The Student Problem',
+          badgeClass: 'bg-red-50 text-red-600',
+          title: 'Solo ordering on Swiggy feels too expensive for college students.',
+          desc: `A student picks ₹${c.youFood} of food at 11 PM. With Swiggy’s realistic 2026 fees (₹${c.soloDelivery} delivery incl. 5% GST, ₹${c.soloPlatform} platform fee incl. 18% GST, ₹${c.youPack} packaging & 5% GST), checkout jumps to <strong>₹${c.soloTotal}</strong>. Right on checkout, Swiggy offers an active <strong>Hostel Block B Pool</strong>.`,
+          student: `Drops your payable from ₹${c.soloTotal} to ₹${c.youSplit.payable} — saving ₹${c.youSaved} (${c.youSavedPct}%) without messaging anyone on WhatsApp.`,
+          swiggy: `Rescues a high-intent student order that would otherwise be abandoned due to ₹${c.soloExtraFees} in solo checkout charges.`,
+          mcp: `Finds open restaurant & active hostel drop window (<code class="text-swiggy font-bold">get_addresses</code> + <code class="text-swiggy font-bold">search_restaurants</code>)`,
+          next: 'Next: Join Hostel Pool →'
+        },
+        2: {
+          badge: 'Step 2 of 4 • Join Hostel Pool',
+          badgeClass: 'bg-orange-50 text-swiggy',
+          title: `${c.N} neighbors combine into a ₹${c.poolFood} basket — unlocking ₹${c.poolCoupon.discount} OFF.`,
+          desc: `In one tap, your ₹${c.youFood} meal joins ${c.N - 1} hostel neighbors ordering from the same restaurant. Together the basket hits <strong>₹${c.poolFood}</strong>, unlocking <strong>₹0 delivery</strong> and <strong>${c.poolCoupon.code || 'pool savings'} (-₹${c.poolCoupon.discount})</strong> automatically.`,
+          student: `Your exact bill drops from ₹${c.soloTotal} to ₹${c.youSplit.payable}. Try clicking "+ 4th Roommate" above to see the ₹650 tier unlock ₹150 OFF live!`,
+          swiggy: `Average Order Value climbs ${(c.poolFood / Math.max(1, c.youFood)).toFixed(1)}x (₹${c.poolFood} vs ₹${c.youFood}) on a single restaurant ticket.`,
+          mcp: `Merges all ${c.N} students’ dishes into one cart & fetches top offer (<code class="text-swiggy font-bold">update_food_cart</code> + <code class="text-swiggy font-bold">fetch_food_coupons</code>)`,
+          next: 'Next: See Auto-UPI Split →'
+        },
+        3: {
+          badge: 'Step 3 of 4 • Auto-UPI Split',
+          badgeClass: 'bg-indigo-50 text-indigo-700',
+          title: 'Zero WhatsApp math. Every student pays their exact share via UPI.',
+          desc: `Group ordering fails today when one friend pays ₹${c.poolGrandTotal} upfront and has to chase roommates for GST and coupon math. Swiggy splits the ₹${c.poolCoupon.discount} coupon proportionally and divides the ₹18 platform fee equally (₹${Math.round(18 / c.N)} each).`,
+          student: `You only pay your fair ₹${c.youSplit.payable} share via UPI — zero awkward reminders or messy spreadsheets.`,
+          swiggy: `Eliminates social friction so hostel groups build a 3–4x weekly repeat habit on Swiggy.`,
+          mcp: `Applies <code class="text-swiggy font-bold">apply_food_coupon</code> (${c.poolCoupon.code || 'CAMPUS100'}) and settles exact per-student UPI splits`,
+          next: 'Next: Confirm & See 1-Rider Drop →'
+        },
+        4: {
+          badge: 'Step 4 of 4 • 1 Rider, 1 Gate Drop',
+          badgeClass: 'bg-emerald-50 text-emerald-700',
+          title: `1 Swiggy Rider. ${c.N} Color-Coded Bags. ${c.swiggyDeliverySavedPct}% lower delivery cost.`,
+          desc: `Instead of ${c.N} separate riders waiting at Hostel Block B Gate (costing Swiggy ₹${c.soloRidersTotalCost} at ₹45/trip), the restaurant seals ${c.N} color-coded sub-bags in one parcel. One rider earns a batch bonus (₹${c.batchedRiderCost}) for a single 3-minute gate handoff.`,
+          student: `Grab your labeled Bag #1 at the gate with OTP 4829 — hot food, zero mix-ups, ₹${c.youSaved} saved.`,
+          swiggy: `Saves ₹${c.swiggyDeliverySaved} in last-mile delivery payout on this single drop while boosting rider earnings per hour.`,
+          mcp: `Confirms single batched hostel order (<code class="text-swiggy font-bold">place_food_order</code>) with KDS sub-bag stickers`,
+          next: '↺ Replay From Step 1'
+        }
+      };
+
+      const s = configs[state.step];
       const badge = document.getElementById('story-badge');
       badge.textContent = s.badge;
       badge.className = `text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full ${s.badgeClass}`;
@@ -493,17 +737,63 @@
       document.getElementById('story-swiggy').textContent = s.swiggy;
       document.getElementById('story-mcp').innerHTML = s.mcp;
       document.getElementById('btn-next').textContent = s.next;
-      document.getElementById('btn-back').style.visibility = step === 1 ? 'hidden' : 'visible';
+      document.getElementById('btn-back').style.visibility = state.step === 1 ? 'hidden' : 'visible';
+    }
+
+    // =====================================================================
+    // INTERACTIONS
+    // =====================================================================
+    function changeQty(id, delta) {
+      const next = Math.max(0, (state.qty[id] || 0) + delta);
+      // Keep at least 1 dish in cart so math never empties out accidentally
+      const totalOthers = Object.entries(state.qty).reduce((s, [k, v]) => s + (k === id ? 0 : v), 0);
+      if (next === 0 && totalOthers === 0) return;
+      state.qty[id] = next;
+      renderAll();
+    }
+
+    function quickAddAddon(id) {
+      state.qty[id] = (state.qty[id] || 0) + 1;
+      renderAll();
+    }
+
+    function toggleFourthRoommate() {
+      ROOMMATES[2].active = !ROOMMATES[2].active;
+      renderAll();
+    }
+
+    function resetCartToDefault() {
+      state.qty = { chicken_biryani: 1, paneer_roll: 0, veg_biryani: 0, gulab: 0, coffee: 0 };
+      ROOMMATES[2].active = false;
+      renderAll();
+    }
+
+    function setStep(step) {
+      state.step = step;
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById(`screen-${i}`).classList.toggle('hidden', i !== step);
+        const nav = document.getElementById(`nav-${i}`);
+        if (nav) {
+          nav.className = i === step
+            ? 'px-3 py-1.5 rounded-full bg-orange-100 text-swiggy'
+            : (i < step ? 'px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700' : 'px-3 py-1.5 rounded-full text-slate-500 hover:bg-slate-100');
+        }
+      });
+      renderAll();
       document.getElementById('phone-screen').scrollTop = 0;
     }
 
-    function nextStep() {
-      setStep(currentStep < 4 ? currentStep + 1 : 1);
-    }
+    function nextStep() { setStep(state.step < 4 ? state.step + 1 : 1); }
+    function prevStep() { if (state.step > 1) setStep(state.step - 1); }
 
-    function prevStep() {
-      if (currentStep > 1) setStep(currentStep - 1);
-    }
+    setInterval(() => {
+      state.timerSec = state.timerSec > 0 ? state.timerSec - 1 : 900;
+      const m = String(Math.floor(state.timerSec / 60)).padStart(2, '0');
+      const s = String(state.timerSec % 60).padStart(2, '0');
+      document.getElementById('phone-timer').textContent = `Closes in ${m}:${s}`;
+    }, 1000);
+
+    window.addEventListener('DOMContentLoaded', renderAll);
   </script>
 </body>
 </html>

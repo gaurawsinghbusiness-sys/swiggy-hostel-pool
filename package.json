@@ -1,7 +1,7 @@
 {
   "name": "swiggy-hostel-pool-mcp",
-  "version": "4.0.0",
-  "description": "Swiggy Hostel Pool - Ultra-Simple Interactive Demo for Swiggy Food for Thought 2.0",
+  "version": "5.0.0",
+  "description": "Swiggy Hostel Pool - Live Interactive Calculator & Realistic 2026 Swiggy Fee Prototype for Food for Thought 2.0",
   "main": "server.js",
   "engines": {
     "node": ">=18.0.0"
