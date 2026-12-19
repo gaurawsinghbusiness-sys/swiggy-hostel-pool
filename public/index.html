@@ -437,7 +437,7 @@
     ];
 
     const ROOMMATES = [
-      { id: 'aarav', name: 'Aarav', room: 'Room 305', dish: 'Paneer Subz Biryani Mini', food: 190, pack: 15, veg: true, color: 'bg-blue-100 text-blue-700', bagBg: 'bg-blue-50 border-blue-200 text-blue-800', active: true },
+      { id: 'aarav', name: 'Aarav', room: 'Room 305', dish: 'Paneer Subz Biryani Mini', food: 195, pack: 15, veg: true, color: 'bg-blue-100 text-blue-700', bagBg: 'bg-blue-50 border-blue-200 text-blue-800', active: true },
       { id: 'riya', name: 'Riya', room: 'Room 212', dish: 'Subz-E-Biryani Mini', food: 170, pack: 15, veg: true, color: 'bg-emerald-100 text-emerald-700', bagBg: 'bg-emerald-50 border-emerald-200 text-emerald-800', active: true },
       { id: 'kabir', name: 'Kabir', room: 'Room 401', dish: 'Lazeez Bhuna Murgh Biryani', food: 210, pack: 15, veg: false, color: 'bg-purple-100 text-purple-700', bagBg: 'bg-purple-50 border-purple-200 text-purple-800', active: false }
     ];
@@ -643,6 +643,14 @@
       return items.slice(0, 15);
     }
 
+    function extractCoupons(res) {
+      const d = unwrap(res);
+      const list = Array.isArray(d) ? d : (d.coupons || d.offers || d.availableCoupons || []);
+      return (Array.isArray(list) ? list : [])
+        .map(c => String((c && (c.code || c.couponCode || c.name)) || '').trim())
+        .filter(Boolean);
+    }
+
     async function syncLiveCartIfConnected() {
       if (!state.liveConnected || !state.liveAddressId || !state.liveRestaurantId) return;
       try {
@@ -656,7 +664,10 @@
             restaurantName: state.liveRestaurantName,
             cartItems
           });
-          await callLiveMcp('fetch_food_coupons', { addressId: state.liveAddressId });
+          const couponRes = await callLiveMcp('fetch_food_coupons', { addressId: state.liveAddressId });
+          const coupons = extractCoupons(couponRes);
+          state.liveCouponCount = coupons.length;
+          state.liveCouponCodes = coupons.slice(0, 3);
           renderAll();
         }
       } catch {
@@ -726,11 +737,11 @@
     // REALISTIC 2026 SWIGGY INDIA CALCULATION ENGINE
     // =====================================================================
     function getBestCoupon(foodTotal) {
-      if (foodTotal >= 650) return { code: 'HOSTEL150', discount: 150, label: 'Flat ₹150 OFF (₹650+ pool)' };
-      if (foodTotal >= 449) return { code: 'CAMPUS100', discount: 100, label: 'Flat ₹100 OFF (₹449+ pool)' };
+      if (foodTotal >= 650) return { code: 'HOSTEL150', discount: 150, label: 'Flat ₹150 OFF (₹650+ pool) • proposed' };
+      if (foodTotal >= 449) return { code: 'CAMPUS100', discount: 100, label: 'Flat ₹100 OFF (₹449+ pool) • proposed' };
       if (foodTotal >= 249) {
         const d = Math.min(40, Math.round(foodTotal * 0.10));
-        return { code: 'TRYNEW', discount: d, label: '10% OFF up to ₹40' };
+        return { code: 'TRYNEW', discount: d, label: '10% OFF up to ₹40 • proposed' };
       }
       return { code: null, discount: 0, label: 'Add ₹' + Math.max(0, 249 - foodTotal) + ' for coupon' };
     }
@@ -781,11 +792,12 @@
       const poolGrandTotal = poolFood - poolCoupon.discount + poolPack + poolDelivery + poolPlatform + poolGst;
 
       const N = members.length;
+      const payers = Math.max(1, members.filter(m => m.food > 0).length);
       const splits = members.map((m) => {
         const ratio = poolFood > 0 ? (m.food / poolFood) : (1 / N);
         const couponShare = Math.round(poolCoupon.discount * ratio);
-        const platShare = Math.round(poolPlatform / N);
-        const delShare = Math.round(poolDelivery / N);
+        const platShare = m.food > 0 ? Math.round(poolPlatform / payers) : 0;
+        const delShare = m.food > 0 ? Math.round(poolDelivery / payers) : 0;
         const gstShare = Math.round(Math.max(0, m.food - couponShare + m.pack) * 0.05);
         const payable = Math.max(0, m.food - couponShare + m.pack + gstShare + delShare + platShare);
 
@@ -970,9 +982,9 @@
 
       document.getElementById('s4-solo-riders-lbl').textContent = `Before (${c.N} Solo Orders)`;
       document.getElementById('s4-solo-riders-val').textContent = `${c.N} Riders`;
-      document.getElementById('s4-solo-cost-val').textContent = `₹${c.soloRidersTotalCost} rider payout`;
+      document.getElementById('s4-solo-cost-val').textContent = `₹${c.soloRidersTotalCost} rider payout (assumed)`;
       document.getElementById('s4-pool-riders-val').textContent = `1 Rider (-${c.swiggyDeliverySavedPct}% cost)`;
-      document.getElementById('s4-pool-cost-val').textContent = `₹${c.batchedRiderCost} batched payout`;
+      document.getElementById('s4-pool-cost-val').textContent = `₹${c.batchedRiderCost} batched payout (assumed)`;
       document.getElementById('s4-swiggy-saved-line').textContent = `Swiggy saves ₹${c.swiggyDeliverySaved} on delivery cost + lifts order AOV to ₹${c.poolFood}!`;
 
       // Always-Live Before vs After
@@ -988,6 +1000,9 @@
     }
 
     function updateStoryCopy(c) {
+      const couponNote = state.liveConnected && state.liveCouponCount !== undefined
+        ? ` • Swiggy returned <strong>${state.liveCouponCount}</strong> real coupon(s)${state.liveCouponCodes && state.liveCouponCodes.length ? ' (' + state.liveCouponCodes.map(escapeHtml).join(', ') + ')' : ''}; the pool offers shown are <strong>proposed</strong>`
+        : '';
       const liveSuffix = state.liveConnected && state.lastLiveToolLog ? ` • Last live call: <strong>${escapeHtml(state.lastLiveToolLog)}</strong>` : '';
       const configs = {
         1: {
@@ -1004,10 +1019,10 @@
           badge: 'Step 2 of 4 • Join Hostel Pool',
           badgeClass: 'bg-orange-50 text-swiggy',
           title: `${c.N} neighbors combine into a ₹${c.poolFood} basket — unlocking ₹${c.poolCoupon.discount} OFF.`,
-          desc: `In one tap, your ₹${c.youFood} meal joins ${c.N - 1} hostel neighbors ordering from ${escapeHtml(state.liveRestaurantName)}. Together the basket hits <strong>₹${c.poolFood}</strong>, unlocking <strong>₹0 delivery</strong> and <strong>${c.poolCoupon.code || 'pool savings'} (-₹${c.poolCoupon.discount})</strong> automatically.`,
+          desc: `In one tap, your ₹${c.youFood} meal joins ${c.N - 1} hostel neighbors ordering from ${escapeHtml(state.liveRestaurantName)}. Together the basket hits <strong>₹${c.poolFood}</strong>, unlocking <strong>₹0 delivery</strong> and a <strong>proposed pool offer (${c.poolCoupon.code || 'pool savings'}, -₹${c.poolCoupon.discount})</strong> automatically.`,
           student: `Your exact bill drops from ₹${c.soloTotal} to ₹${c.youSplit.payable}. Try clicking "+ 4th Roommate" above to see the ₹650 tier unlock ₹150 OFF live!`,
           swiggy: `Average Order Value climbs ${(c.poolFood / Math.max(1, c.youFood)).toFixed(1)}x (₹${c.poolFood} vs ₹${c.youFood}) on a single restaurant ticket.`,
-          mcp: `Syncs pooled items to Swiggy Cart & checks live coupons (<code class="text-swiggy font-bold">update_food_cart</code> + <code class="text-swiggy font-bold">fetch_food_coupons</code>)${liveSuffix}`,
+          mcp: `Syncs pooled items to Swiggy Cart & checks live coupons (<code class="text-swiggy font-bold">update_food_cart</code> + <code class="text-swiggy font-bold">fetch_food_coupons</code>)${liveSuffix}${couponNote}`,
           next: 'Next: See Auto-UPI Split →'
         },
         3: {
@@ -1024,10 +1039,10 @@
           badge: 'Step 4 of 4 • 1 Rider, 1 Gate Drop',
           badgeClass: 'bg-emerald-50 text-emerald-700',
           title: `1 Swiggy Rider. ${c.N} Color-Coded Bags. ${c.swiggyDeliverySavedPct}% lower delivery cost.`,
-          desc: `Instead of ${c.N} separate riders waiting at Hostel Block B Gate (costing Swiggy ₹${c.soloRidersTotalCost} at ₹45/trip), the restaurant seals ${c.N} color-coded sub-bags in one parcel. One rider earns a batch bonus (₹${c.batchedRiderCost}) for a single 3-minute gate handoff.`,
+          desc: `Instead of ${c.N} separate riders waiting at Hostel Block B Gate (costing Swiggy ₹${c.soloRidersTotalCost} at an assumed ₹45/trip), the restaurant seals ${c.N} color-coded sub-bags in one parcel. One rider earns a batch bonus (₹${c.batchedRiderCost}) for a single 3-minute gate handoff.`,
           student: `Grab your labeled Bag #1 at the gate with OTP 4829 — hot food, zero mix-ups, ₹${c.youSaved} saved.`,
           swiggy: `Saves ₹${c.swiggyDeliverySaved} in last-mile delivery payout on this single drop while boosting rider earnings per hour.`,
-          mcp: `Safe Demo Guard intercepts <code class="text-swiggy font-bold">place_food_order</code> so no real COD order is placed${liveSuffix}`,
+          mcp: `Order confirmation is <strong>simulated</strong>: the Safe Demo Guard intercepts <code class="text-swiggy font-bold">place_food_order</code> so no real COD order is placed${liveSuffix}`,
           next: '↺ Replay From Step 1'
         }
       };

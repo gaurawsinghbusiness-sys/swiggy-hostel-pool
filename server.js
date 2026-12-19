@@ -8,10 +8,22 @@ const PORT = process.env.PORT || 3000;
 const MCP_URL = process.env.SWIGGY_MCP_URL || 'https://mcp.swiggy.com/food';
 const MCP_PROTOCOL_VERSION = '2025-03-26';
 
-const COOKIE_SECRET = crypto
-  .createHash('sha256')
-  .update(process.env.COOKIE_SECRET || 'swiggy-hostel-pool-fft2-v5-live-key')
-  .digest();
+const IS_PROD = process.env.NODE_ENV === 'production';
+// Never ship a key that lives in the repo: in production without COOKIE_SECRET we
+// generate a random key at boot (sessions reset on restart, which is safe for a demo).
+const COOKIE_SECRET_SOURCE =
+  process.env.COOKIE_SECRET ||
+  (IS_PROD ? crypto.randomBytes(32).toString('hex') : 'swiggy-hostel-pool-dev-only-key');
+if (IS_PROD && !process.env.COOKIE_SECRET) {
+  console.warn('COOKIE_SECRET not set: using a random per-boot key. Set COOKIE_SECRET in your host settings.');
+}
+const COOKIE_SECRET = crypto.createHash('sha256').update(COOKIE_SECRET_SOURCE).digest();
+
+// Only these Swiggy MCP tools may be called through /api/mcp/call.
+const ALLOWED_MCP_TOOLS = new Set([
+  'get_addresses', 'search_restaurants', 'search_menu',
+  'get_restaurant_menu', 'update_food_cart', 'fetch_food_coupons'
+]);
 
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '2mb' }));
@@ -88,7 +100,7 @@ async function discoverOAuthConfig() {
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json, text/event-stream' },
       body: JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'initialize',
-        params: { protocolVersion: MCP_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'swiggy-hostel-pool', version: '5.2.0' } }
+        params: { protocolVersion: MCP_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'swiggy-hostel-pool', version: '5.3.0' } }
       })
     });
     const wwwAuth = probe.headers.get('www-authenticate') || '';
@@ -238,7 +250,7 @@ async function ensureMcpInitialized(accessToken) {
   if (mcpSessions.has(key)) return mcpSessions.get(key);
   const initRes = await rawMcpRequest(accessToken, {
     jsonrpc: '2.0', id: Date.now(), method: 'initialize',
-    params: { protocolVersion: MCP_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'swiggy-hostel-pool', version: '5.2.0' } }
+    params: { protocolVersion: MCP_PROTOCOL_VERSION, capabilities: {}, clientInfo: { name: 'swiggy-hostel-pool', version: '5.3.0' } }
   });
   if (!initRes.ok) {
     const err = new Error(`Swiggy MCP initialize failed (HTTP ${initRes.status}): ${initRes.rawText.slice(0, 180)}`);
@@ -281,7 +293,7 @@ async function callSwiggyMcp(accessToken, method, params = {}) {
 // ROUTES
 // =========================================================================
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, version: '5.2.0', app: 'Swiggy Hostel Pool (Live Swiggy MCP)', mcpEndpoint: MCP_URL });
+  res.json({ ok: true, version: '5.3.0', app: 'Swiggy Hostel Pool (Live Swiggy MCP)', mcpEndpoint: MCP_URL });
 });
 
 app.get('/api/auth/status', async (req, res) => {
@@ -399,6 +411,10 @@ app.post('/api/mcp/call', async (req, res) => {
     });
   }
 
+  if (!ALLOWED_MCP_TOOLS.has(name)) {
+    return res.status(403).json({ ok: false, error: `Tool not allowed: ${String(name).slice(0, 60)}` });
+  }
+
   try {
     const result = await callSwiggyMcp(session.access_token, 'tools/call', { name, arguments: toolArgs });
     const rpc = result.parsed || {};
@@ -412,5 +428,5 @@ app.post('/api/mcp/call', async (req, res) => {
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 app.listen(PORT, () => {
-  console.log(`Swiggy Hostel Pool v5.2 (Live Swiggy MCP) running at http://localhost:${PORT}`);
+  console.log(`Swiggy Hostel Pool v5.3 (Live Swiggy MCP) running at http://localhost:${PORT}`);
 });
